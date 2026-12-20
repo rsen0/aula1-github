@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ContentSlider } from "@/components/ui/content-slider";
 import { Container, PageIntro } from "@/components/ui/primitives";
 import { solutions } from "@/lib/navigation";
 import { createMetadata } from "@/lib/seo";
@@ -53,21 +54,23 @@ export default function SolutionsPage() {
         lede="The audiences below do not need the same dashboard. They need a reliable account of on-chain change in the systems they already run. These pages describe that problem and the infrastructure being built toward it. They are not case studies, and they are not a list of deployments."
       />
       <Container className="py-14 md:py-20">
-        <ol className="border-t border-line">
-          {rows.map((row, index) => (
-            <li key={row.href} className="grid gap-4 border-b border-line py-8 md:grid-cols-12">
-              <p className="font-mono text-[12px] text-muted md:col-span-1">{String(index + 1).padStart(2, "0")}</p>
-              <div className="md:col-span-4">
-                <h2 className="text-xl text-navy">{row.title}</h2>
-                <Link href={row.href} className="mt-3 inline-block text-sm text-accent-deep">
-                  Read the note
-                </Link>
+        <ContentSlider
+          label="Audiences"
+          slides={rows.map((row, index) => ({
+            id: row.href,
+            label: row.title,
+            kicker: String(index + 1).padStart(2, "0"),
+            title: row.title,
+            content: (
+              <div className="space-y-4">
+                <p>{row.concern}</p>
+                <p className="text-ink">{row.use}</p>
               </div>
-              <p className="text-[15px] leading-6 text-body md:col-span-3">{row.concern}</p>
-              <p className="text-[15px] leading-6 text-ink md:col-span-4">{row.use}</p>
-            </li>
-          ))}
-        </ol>
+            ),
+            href: row.href,
+            action: "Read the note",
+          }))}
+        />
         <p className="mt-8 text-sm text-muted">
           Navigation also lists these under{" "}
           <Link href={solutions[0].href} className="text-accent-deep">

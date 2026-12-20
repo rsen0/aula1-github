@@ -14,12 +14,12 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#0c1b2a",
-          color: "#f5f3ef",
+          background: "#070b10",
+          color: "#e7eef4",
           padding: "68px",
         }}
       >
-        <div style={{ display: "flex", fontSize: 22, letterSpacing: 3 }}>ORIONTRUSTLABS · SWITZERLAND</div>
+        <div style={{ display: "flex", fontSize: 22, letterSpacing: 3 }}>ORIONTRUSTLABS</div>
         <div style={{ display: "flex", fontSize: 62, lineHeight: 1.12, maxWidth: 920 }}>
           Real-time blockchain security and protocol intelligence.
         </div>

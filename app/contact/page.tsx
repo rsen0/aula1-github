@@ -30,18 +30,18 @@ export default function ContactPage() {
       />
       <Container className="grid gap-12 py-16 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <h2 className="text-lg text-navy">Inquiry categories</h2>
+          <h2 className="text-lg text-ink">Inquiry categories</h2>
           <ul className="mt-4 border-t border-line">
             {inquiryCategories.map((category) => (
               <li key={category} className="border-b border-line py-3">
-                <p className="text-sm text-navy">{category}</p>
+                <p className="text-sm text-ink">{category}</p>
                 <p className="mt-1 text-sm leading-6 text-body">{categoryNotes[category]}</p>
               </li>
             ))}
           </ul>
           <div className="mt-8 text-sm leading-6 text-body">
             <p className="font-mono text-[11px] tracking-[0.14em] text-muted uppercase">Location</p>
-            <p className="mt-2 text-navy">{site.location}</p>
+            <p className="mt-2 text-ink">{site.location}</p>
             {site.email ? (
               <p className="mt-3">
                 <a className="text-accent-deep" href={`mailto:${site.email}`}>
@@ -60,7 +60,7 @@ export default function ContactPage() {
             ) : null}
           </div>
         </div>
-        <div className="border border-line bg-paper p-5 sm:p-7 lg:col-span-7">
+        <div className="rounded-2xl border border-line bg-paper p-5 sm:p-7 lg:col-span-7">
           <ContactForm />
         </div>
       </Container>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ContentSlider } from "@/components/ui/content-slider";
 import { ClosingBand, Container, PageIntro } from "@/components/ui/primitives";
 import { createMetadata } from "@/lib/seo";
 
@@ -46,14 +47,14 @@ export default function CompanyPage() {
         <Container className="grid gap-0 md:grid-cols-2">
           <article className="border-b border-line py-12 md:border-r md:border-b-0 md:py-16 md:pr-12">
             <p className="eyebrow">Mission</p>
-            <p className="mt-5 text-[1.55rem] leading-snug font-medium tracking-[-0.02em] text-navy">
+            <p className="mt-5 text-[1.55rem] leading-snug font-medium tracking-[-0.02em] text-ink">
               To develop reliable blockchain intelligence infrastructure that improves the visibility, security, and
               operational resilience of decentralized systems.
             </p>
           </article>
           <article className="py-12 md:py-16 md:pl-12">
             <p className="eyebrow">Vision</p>
-            <p className="mt-5 text-[1.55rem] leading-snug font-medium tracking-[-0.02em] text-navy">
+            <p className="mt-5 text-[1.55rem] leading-snug font-medium tracking-[-0.02em] text-ink">
               To contribute to a blockchain ecosystem where organizations can operate complex on-chain infrastructure with
               greater transparency, confidence, and technical control.
             </p>
@@ -64,17 +65,18 @@ export default function CompanyPage() {
       <Container className="py-16 md:py-20">
         <p className="eyebrow">Engineering philosophy</p>
         <h2 className="h-section mt-4 max-w-[16em]">Constraints we would rather keep than sloganize.</h2>
-        <ol className="mt-8 border-t border-line">
-          {principles.map(([title, text], index) => (
-            <li key={title} className="grid gap-3 border-b border-line py-6 sm:grid-cols-[4rem_1fr]">
-              <span className="font-mono text-[12px] text-muted">{String(index + 1).padStart(2, "0")}</span>
-              <div>
-                <h3 className="text-lg text-navy">{title}</h3>
-                <p className="mt-2 max-w-[68ch] text-[15.5px] leading-7 text-body">{text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <div className="mt-8">
+          <ContentSlider
+            label="Engineering philosophy"
+            slides={principles.map(([title, text], index) => ({
+              id: `principle-${index + 1}`,
+              label: title,
+              kicker: String(index + 1).padStart(2, "0"),
+              title,
+              content: <p>{text}</p>,
+            }))}
+          />
+        </div>
       </Container>
 
       <section className="border-t border-line bg-sand">

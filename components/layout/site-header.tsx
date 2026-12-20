@@ -28,7 +28,7 @@ function Dropdown({ item, pathname }: { item: NavItem; pathname: string }) {
       <Link
         href={item.href}
         aria-current={current ? "page" : undefined}
-        className={`text-[13.5px] transition-colors ${current ? "text-white" : "text-white/70 hover:text-white"}`}
+        className={`nav-link text-[13.5px] transition-colors ${current ? "text-white" : "text-white/70 hover:text-white"}`}
       >
         {item.label}
       </Link>
@@ -48,7 +48,7 @@ function Dropdown({ item, pathname }: { item: NavItem; pathname: string }) {
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        className={`inline-flex items-center gap-1 text-[13.5px] transition-colors ${
+        className={`nav-link inline-flex items-center gap-1 text-[13.5px] transition-colors ${
           current ? "text-white" : "text-white/70 hover:text-white"
         }`}
         onClick={() => setOpen((value) => !value)}
@@ -61,7 +61,7 @@ function Dropdown({ item, pathname }: { item: NavItem; pathname: string }) {
       </button>
       <div
         id={panelId}
-        className={`absolute top-[calc(100%+0.65rem)] left-0 z-50 w-[22rem] rounded-xl border border-line bg-white pt-1 shadow-[0_18px_50px_rgba(12,27,42,0.08)] ${open ? "block" : "hidden"}`}
+        className={`absolute top-[calc(100%+0.65rem)] left-0 z-50 w-[22rem] border border-line bg-navy-2 pt-1 shadow-[0_16px_40px_rgba(0,0,0,0.35)] ${open ? "block" : "hidden"}`}
       >
         <ul className="py-2">
           {item.children.map((child) => (
@@ -72,7 +72,7 @@ function Dropdown({ item, pathname }: { item: NavItem; pathname: string }) {
                 className="block px-4 py-2.5 hover:bg-sand"
                 onClick={() => setOpen(false)}
               >
-                <span className="block text-sm text-navy">{child.label}</span>
+                <span className="block text-sm text-ink">{child.label}</span>
                 {child.description ? (
                   <span className="mt-0.5 block text-[13px] leading-5 text-muted">{child.description}</span>
                 ) : null}
@@ -107,8 +107,8 @@ export function SiteHeader() {
 
   return (
     <div className="sticky top-0 z-40">
-      <header className="relative z-40 border-b border-white/10 bg-[#071018]/95 text-white backdrop-blur-md">
-        <div className="mx-auto flex h-[4.5rem] max-w-[1200px] items-center justify-between gap-6 px-5 sm:px-8">
+      <header className="relative z-40 border-b border-white/10 bg-[#071018] text-white">
+        <div className="mx-auto flex h-[4.5rem] max-w-[1240px] items-center justify-between gap-6 px-5 sm:px-8">
           <Link href="/" aria-label="OrionTrustLabs, home" className="flex items-center gap-2.5">
             <Mark className="h-12 w-12" />
             <span className="text-[15px] font-medium tracking-[-0.03em] text-white">OrionTrustLabs</span>
@@ -123,7 +123,7 @@ export function SiteHeader() {
           <div className="flex items-center gap-3">
             <Link
               href="/contact"
-              className="otl-btn otl-btn-inverse hidden rounded-lg px-4 py-2 text-[13.5px] nav:inline-flex"
+              className="otl-btn otl-btn-inverse hidden px-4 py-2 text-[13.5px] nav:inline-flex"
             >
               Get in Touch
             </Link>
@@ -139,7 +139,7 @@ export function SiteHeader() {
             </button>
           </div>
         </div>
-        <div className="h-px bg-gradient-to-r from-[#2f9dff] via-[#5b6bff] to-[#8d4dff]" aria-hidden="true" />
+        <div className="h-px bg-line-strong" aria-hidden="true" />
 
         <AnimatePresence>
           {open ? (
@@ -193,7 +193,7 @@ export function SiteHeader() {
                     </li>
                   ))}
                 </ul>
-                <Link href="/contact" className="otl-btn otl-btn-inverse mt-4 inline-flex rounded-lg px-4 py-2.5 text-[13px]">
+                <Link href="/contact" className="otl-btn otl-btn-inverse mt-4 inline-flex px-4 py-2.5 text-[13px]">
                   Get in Touch
                 </Link>
               </nav>

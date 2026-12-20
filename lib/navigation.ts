@@ -97,7 +97,7 @@ export const staticPaths = [
   "/company",
   "/company/partnerships",
   "/insights",
-  // "/careers",
+  "/careers",
   "/contact",
   "/privacy",
   "/terms",

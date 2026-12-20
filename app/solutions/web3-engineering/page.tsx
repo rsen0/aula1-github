@@ -59,7 +59,7 @@ export default function EngineeringTeamsPage() {
 
       <Container className="grid gap-10 py-16 md:grid-cols-2">
         <div>
-          <h2 className="text-xl text-navy">What collaboration is for</h2>
+          <h2 className="text-xl text-ink">What collaboration is for</h2>
           <ul className="mt-4 space-y-3 text-[15.5px] leading-7 text-body">
             <li>Naming the contracts and roles that constitute the system.</li>
             <li>Deciding which events are noise for this protocol.</li>
@@ -68,7 +68,7 @@ export default function EngineeringTeamsPage() {
           </ul>
         </div>
         <div className="border border-line p-6">
-          <h2 className="text-xl text-navy">What it is not</h2>
+          <h2 className="text-xl text-ink">What it is not</h2>
           <p className="mt-4 text-[15.5px] leading-7 text-body">
             This is not a catalog of prebuilt detectors, a retainers-for-alerts offer, or a claim that we will staff your
             incident rotation. Audit firms and internal security engineers keep their roles. The collaboration is about

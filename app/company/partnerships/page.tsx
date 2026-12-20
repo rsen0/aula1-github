@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PartnershipForm } from "@/components/forms/partnership-form";
+import { ContentSlider } from "@/components/ui/content-slider";
 import { Container, PageIntro } from "@/components/ui/primitives";
 import { collaborationAreas } from "@/lib/site";
 import { createMetadata } from "@/lib/seo";
@@ -31,15 +32,18 @@ export default function PartnershipsPage() {
 
       <Container className="py-16">
         <h2 className="h-section">Who the conversation is for</h2>
-        <ol className="mt-8 border-t border-line">
-          {audiences.map(([title, text], index) => (
-            <li key={title} className="grid gap-3 border-b border-line py-5 md:grid-cols-12">
-              <span className="font-mono text-[12px] text-muted md:col-span-1">{String(index + 1).padStart(2, "0")}</span>
-              <h3 className="text-navy md:col-span-4">{title}</h3>
-              <p className="text-[15px] leading-6 text-body md:col-span-7">{text}</p>
-            </li>
-          ))}
-        </ol>
+        <div className="mt-8">
+          <ContentSlider
+            label="Partnership audiences"
+            slides={audiences.map(([title, text], index) => ({
+              id: `audience-${index + 1}`,
+              label: title,
+              kicker: String(index + 1).padStart(2, "0"),
+              title,
+              content: <p>{text}</p>,
+            }))}
+          />
+        </div>
       </Container>
 
       <section className="border-t border-line bg-paper">
@@ -55,7 +59,7 @@ export default function PartnershipsPage() {
             <dl className="grid gap-x-8 sm:grid-cols-2 lg:col-span-8">
               {collaborationAreas.map((area) => (
                 <div key={area} className="border-t border-line py-4">
-                  <dt className="text-navy">{area}</dt>
+                  <dt className="text-ink">{area}</dt>
                   <dd className="mt-1 text-sm leading-6 text-body">{areaDetail(area)}</dd>
                 </div>
               ))}
@@ -77,7 +81,7 @@ export default function PartnershipsPage() {
             related to someone else’s system should go to that system’s maintainers.
           </p>
         </div>
-        <div className="border border-line bg-paper p-5 sm:p-7 lg:col-span-7">
+        <div className="rounded-2xl border border-line bg-paper p-5 sm:p-7 lg:col-span-7">
           <PartnershipForm />
         </div>
       </Container>

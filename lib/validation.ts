@@ -63,6 +63,14 @@ export const partnershipSchema = z.object({
   privacy_consent: consent,
 });
 
+export const subscribeSources = ["footer", "insights", "article"] as const;
+
+export const subscribeSchema = z.object({
+  email: z.string().trim().min(1, "Enter your email.").max(200).email("Enter a valid email address."),
+  source: z.enum(subscribeSources).catch("insights"),
+  privacy_consent: consent,
+});
+
 export const careerSchema = z.object({
   full_name: requiredText("name", 120),
   email: z.string().trim().min(1, "Enter your email.").max(200).email("Enter a valid email address."),
@@ -83,6 +91,8 @@ export const careerSchema = z.object({
 export type ContactInput = z.infer<typeof contactSchema>;
 export type PartnershipInput = z.infer<typeof partnershipSchema>;
 export type CareerInput = z.infer<typeof careerSchema>;
+export type SubscribeInput = z.infer<typeof subscribeSchema>;
+export type SubscribeSource = (typeof subscribeSources)[number];
 
 export function fieldErrorsFrom(error: z.ZodError): Record<string, string> {
   const flattened = error.flatten().fieldErrors as Record<string, string[] | undefined>;
@@ -132,6 +142,14 @@ export function partnershipFromForm(form: FormData) {
     collaboration_area: String(form.get("collaboration_area") ?? ""),
     relevant_experience: String(form.get("relevant_experience") ?? ""),
     message: String(form.get("message") ?? ""),
+    privacy_consent: consentValue(form),
+  });
+}
+
+export function subscribeFromForm(form: FormData) {
+  return subscribeSchema.safeParse({
+    email: String(form.get("email") ?? ""),
+    source: String(form.get("source") ?? "insights"),
     privacy_consent: consentValue(form),
   });
 }

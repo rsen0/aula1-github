@@ -52,11 +52,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
+        <div className="site-atmosphere pointer-events-none fixed inset-0 -z-20" aria-hidden="true" />
         <PageScene className="pointer-events-none fixed inset-0 -z-10 h-full w-full" />
         <OrganizationJsonLd />
         <a
           href="#content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:bg-paper focus:px-3 focus:py-2"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:bg-paper focus:px-3 focus:py-2 focus:text-ink"
         >
           Skip to content
         </a>

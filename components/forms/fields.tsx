@@ -111,6 +111,8 @@ export function SelectInput({
   invalid,
   options,
   placeholder,
+  value,
+  onValueChange,
 }: {
   id: string;
   name: string;
@@ -119,13 +121,16 @@ export function SelectInput({
   invalid: boolean;
   options: readonly string[];
   placeholder: string;
+  value?: string;
+  onValueChange?: (value: string) => void;
 }) {
   return (
     <select
       id={id}
       name={name}
       required={required}
-      defaultValue=""
+      {...(value === undefined ? { defaultValue: "" } : { value })}
+      onChange={onValueChange ? (event) => onValueChange(event.target.value) : undefined}
       aria-invalid={invalid || undefined}
       aria-describedby={describedBy}
       className={control}
@@ -180,8 +185,8 @@ export function FormBanner({ message, tone }: { message: string; tone: "error" |
   return (
     <p
       role={tone === "error" ? "alert" : "status"}
-      className={`border px-4 py-3 text-sm leading-6 ${
-        tone === "error" ? "border-[#e2d2bf] bg-[#f7f1e8] text-ink" : "border-line bg-sand text-ink"
+      className={`rounded-xl border px-4 py-3 text-sm leading-6 ${
+        tone === "error" ? "border-signal/40 bg-sand text-ink" : "border-line bg-sand text-ink"
       }`}
     >
       {message}

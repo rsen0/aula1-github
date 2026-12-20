@@ -5,7 +5,7 @@ import { createMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createMetadata({
   title: "Privacy Policy",
-  description: "How OrionTrustLabs handles contact inquiries, partnership requests, and career applications submitted through this website.",
+  description: "How OrionTrustLabs handles contact inquiries, partnership requests, career applications, and Insights subscriptions submitted through this website.",
   path: "/privacy",
 });
 
@@ -47,6 +47,9 @@ export default function PrivacyPage() {
               interest, LinkedIn and GitHub URLs if you provide them, years of experience, any additional note, and the CV
               file you upload.
             </li>
+            <li>
+              <strong>Insights subscriptions.</strong> Email address, and the page on which the subscription was submitted.
+            </li>
           </ul>
           <p>
             We do not ask for account passwords, private keys, or special-category data. Please do not include them. We do
@@ -64,7 +67,9 @@ export default function PrivacyPage() {
             conversation. The basis is your consent, given by the checkbox on the form, and our legitimate interest in
             responding to people who write to us. Career information, including the CV, is processed to consider an
             expression of interest. That processing is a step you request before any contract of employment exists. There
-            are no open vacancies merely because the form is available.
+            are no open vacancies merely because the form is available. An Insights subscription is processed to record
+            that you asked to receive new engineering notes. The basis is your consent. The address is not used for
+            promotional mail, and it is not sold.
           </p>
           <p>We do not sell personal information. We do not use it for advertising, and we do not make automated decisions that produce legal effects.</p>
 
@@ -92,9 +97,10 @@ export default function PrivacyPage() {
           <h2>How long we keep it</h2>
           <p>
             The working retention periods, subject to legal review, are: contact and partnership inquiries for up to 24
-            months after the last meaningful exchange, and career applications for up to 12 months, unless you ask us to
-            delete them sooner or a legal duty requires a longer period. If a collaboration or employment discussion becomes
-            a contract, later retention follows that relationship and is outside this website policy.
+            months after the last meaningful exchange, career applications for up to 12 months, and Insights subscriptions
+            until you ask us to remove the address, unless a legal duty requires a longer period. If a collaboration or
+            employment discussion becomes a contract, later retention follows that relationship and is outside this website
+            policy.
           </p>
 
           <h2>Your rights</h2>

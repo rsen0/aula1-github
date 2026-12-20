@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DependencyMap } from "@/components/diagrams/figures";
+import { ContentSlider } from "@/components/ui/content-slider";
 import { ClosingBand, Container, PageIntro } from "@/components/ui/primitives";
 import { createMetadata } from "@/lib/seo";
 
@@ -54,27 +55,28 @@ export default function DefiPage() {
             A capability, in this setting, is a declared surface plus a reason to care. Nothing in the table is a detector
             shipping today.
           </p>
-          <div className="mt-8 overflow-x-auto border border-line">
-            <table className="w-full min-w-[40rem] text-left text-sm">
-              <thead className="bg-sand font-mono text-[10px] tracking-[0.14em] text-muted uppercase">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Surface</th>
-                  <th className="px-4 py-3 font-medium">What changes</th>
-                  <th className="px-4 py-3 font-medium">Why it matters</th>
-                </tr>
-              </thead>
-              <tbody>
-                {surfaces.map((row) => (
-                  <tr key={row[0]} className="border-t border-line align-top">
-                    {row.map((cell) => (
-                      <td key={cell} className="px-4 py-3 text-ink">
-                        {cell}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="mt-8">
+            <ContentSlider
+              label="Surfaces"
+              slides={surfaces.map(([title, changes, why], index) => ({
+                id: `surface-${index + 1}`,
+                label: title,
+                kicker: String(index + 1).padStart(2, "0"),
+                title,
+                content: (
+                  <div className="space-y-4">
+                    <p>
+                      <span className="font-mono text-[11px] tracking-[0.12em] text-muted uppercase">What changes</span>
+                      <span className="mt-1 block text-ink">{changes}</span>
+                    </p>
+                    <p>
+                      <span className="font-mono text-[11px] tracking-[0.12em] text-muted uppercase">Why it matters</span>
+                      <span className="mt-1 block">{why}</span>
+                    </p>
+                  </div>
+                ),
+              }))}
+            />
           </div>
         </Container>
       </section>
@@ -93,7 +95,7 @@ export default function DefiPage() {
             <li key={title} className="grid grid-cols-[3rem_1fr] gap-4 border-t border-line pt-5">
               <span className="font-mono text-[12px] text-muted">{String(index + 1).padStart(2, "0")}</span>
               <div>
-                <h3 className="text-lg text-navy">{title}</h3>
+                <h3 className="text-lg text-ink">{title}</h3>
                 <p className="mt-2 text-body">{text}</p>
               </div>
             </li>
@@ -104,18 +106,21 @@ export default function DefiPage() {
       <section className="border-t border-line bg-sand">
         <Container className="py-16">
           <h2 className="h-section">What a team would use it for</h2>
-          <div className="mt-8 space-y-8">
-            {[
-              ["A parameter leaves the runbook", "Governance executes a collateral-factor change that is technically valid and operationally surprising. The record is the execution, the previous value, and the timelock that queued it."],
-              ["An admin path widens", "A role is granted to a fresh address, or a guardian is rotated. The useful alert names the role and the contract, and points at the transaction. It does not declare the grant malicious."],
-              ["A dependency moves", "An oracle or an external market the protocol composes with changes admin or pauses. The protocol team hears about it because the dependency was in the model, not because someone was watching a social channel."],
-            ].map(([title, text], index) => (
-              <article key={title}>
-                <p className="font-mono text-[12px] text-muted">Use {String(index + 1).padStart(2, "0")}</p>
-                <h3 className="mt-2 text-xl text-navy">{title}</h3>
-                <p className="mt-3 max-w-[70ch] text-[16px] leading-7 text-body">{text}</p>
-              </article>
-            ))}
+          <div className="mt-8">
+            <ContentSlider
+              label="Operating uses"
+              slides={[
+                ["A parameter leaves the runbook", "Governance executes a collateral-factor change that is technically valid and operationally surprising. The record is the execution, the previous value, and the timelock that queued it."],
+                ["An admin path widens", "A role is granted to a fresh address, or a guardian is rotated. The useful alert names the role and the contract, and points at the transaction. It does not declare the grant malicious."],
+                ["A dependency moves", "An oracle or an external market the protocol composes with changes admin or pauses. The protocol team hears about it because the dependency was in the model, not because someone was watching a social channel."],
+              ].map(([title, text], index) => ({
+                id: `use-${index + 1}`,
+                label: `Use ${String(index + 1).padStart(2, "0")}`,
+                kicker: `Use ${String(index + 1).padStart(2, "0")}`,
+                title,
+                content: <p>{text}</p>,
+              }))}
+            />
           </div>
           <p className="mt-10 max-w-[70ch] border-t border-line pt-6 text-[15.5px] leading-7 text-ink">
             The operational benefit, if the pipeline is doing its job, is a shorter distance between a meaningful change and

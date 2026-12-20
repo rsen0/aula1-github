@@ -21,10 +21,10 @@ export default function DigitalAssetsPage() {
 
       <Container className="py-16">
         <div className="grid gap-10 border-y border-line py-10 md:grid-cols-2">
-          <blockquote className="text-2xl leading-snug font-medium tracking-[-0.02em] text-navy">
+          <blockquote className="text-2xl leading-snug font-medium tracking-[-0.02em] text-ink">
             A transfer can be valid on-chain and still be outside the operating procedure.
           </blockquote>
-          <blockquote className="text-2xl leading-snug font-medium tracking-[-0.02em] text-navy">
+          <blockquote className="text-2xl leading-snug font-medium tracking-[-0.02em] text-ink">
             A role change can matter more than the transfer it later permits.
           </blockquote>
         </div>
@@ -47,7 +47,7 @@ export default function DigitalAssetsPage() {
         </div>
       </Container>
 
-      <section className="bg-navy text-sand">
+      <section className="bg-navy text-ink">
         <Container className="py-16">
           <p className="eyebrow text-mist-dim">Operational sequence</p>
           <h2 className="mt-3 max-w-[16em] text-[1.8rem] font-medium tracking-[-0.02em]">How a review would actually run</h2>
@@ -72,17 +72,17 @@ export default function DigitalAssetsPage() {
           <h2 className="h-section">Practical uses</h2>
           <div className="mt-6 space-y-6 text-[16px] leading-7 text-body">
             <p>
-              <span className="text-navy">Treasury movement.</span> A known treasury address sends to a destination outside
+              <span className="text-ink">Treasury movement.</span> A known treasury address sends to a destination outside
               the set of venues and contracts on the allow-path. The signal is the destination and the amount’s asset, with
               the transaction reference. It is a prompt for the treasury process, not an accusation.
             </p>
             <p>
-              <span className="text-navy">Allowance and role drift.</span> An approval remains open, or an operator role is
+              <span className="text-ink">Allowance and role drift.</span> An approval remains open, or an operator role is
               granted on a policy contract. These are quiet changes. They matter because they widen what a later
               transaction can do.
             </p>
             <p>
-              <span className="text-navy">Venue and contract mediation.</span> Value that passes through a router, bridge, or
+              <span className="text-ink">Venue and contract mediation.</span> Value that passes through a router, bridge, or
               internal vault is easy to misread as two unrelated transfers. The intended record keeps the mediating
               contract on the same line as the accounts.
             </p>
@@ -101,7 +101,7 @@ export default function DigitalAssetsPage() {
 
       <section className="border-t border-line bg-paper">
         <Container className="py-14">
-          <h2 className="text-xl text-navy">What changes for the operation</h2>
+          <h2 className="text-xl text-ink">What changes for the operation</h2>
           <p className="mt-4 max-w-[68ch] text-[16px] leading-7 text-body">
             Reviews start from a record that already names the path, instead of from a hash someone pasted into a chat.
             That is the benefit worth designing for. It depends on the platform telling us which accounts and controls are

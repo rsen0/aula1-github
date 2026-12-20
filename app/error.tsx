@@ -14,7 +14,7 @@ export default function Error({
       <button
         type="button"
         onClick={() => reset()}
-        className="mt-8 bg-navy px-4 py-2.5 text-[13px] tracking-[0.04em] text-sand"
+        className="otl-btn otl-btn-light otl-btn-primary mt-8 px-4 py-2.5 text-[13px] tracking-[0.04em]"
       >
         Try again
       </button>

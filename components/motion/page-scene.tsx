@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 
 type Ctx = CanvasRenderingContext2D;
 
-const ink = (alpha: number) => `rgba(24, 68, 104, ${alpha})`;
-const copper = "rgba(138, 90, 50, 0.9)";
+const ink = (alpha: number) => `rgba(186, 214, 230, ${Math.min(1, alpha * 1.7)})`;
+const copper = "rgba(196, 165, 116, 0.9)";
 
 function sceneKey(path: string) {
   if (path === "/") return "observe";
@@ -28,7 +28,7 @@ function sceneKey(path: string) {
 
 function line(ctx: Ctx, x1: number, y1: number, x2: number, y2: number, alpha: number) {
   ctx.strokeStyle = ink(alpha);
-  ctx.lineWidth = 1;
+  ctx.lineWidth = 1.35;
   ctx.beginPath();
   ctx.moveTo(x1, y1);
   ctx.lineTo(x2, y2);
@@ -297,11 +297,14 @@ export function PageScene({ className = "" }: { className?: string }) {
     observer.observe(canvas);
 
     let raf = 0;
+    let last = 0;
     const draw = (time: number) => {
+      raf = requestAnimationFrame(draw);
+      if (document.hidden || time - last < 32) return;
+      last = time;
       const { width, height } = canvas.getBoundingClientRect();
       ctx.clearRect(0, 0, width, height);
       drawScene(ctx, time, width, height);
-      raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);
     return () => {

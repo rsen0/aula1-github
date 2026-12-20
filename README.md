@@ -49,8 +49,8 @@ Public contact details live in `lib/site.ts`. `email` and `linkedin` are empty u
 ## Database
 
 1. Create a Supabase project. An EU region such as Frankfurt (`eu-central-1`) is a reasonable default. This repository does not assume a region has already been chosen.
-2. In the SQL editor, run `supabase/migrations/0001_init.sql`.
-3. Confirm the tables `contact_messages`, `partnership_inquiries`, and `job_applications`.
+2. In the SQL editor, run `supabase/migrations/0001_init.sql`, then `supabase/migrations/0002_subscribers.sql`.
+3. Confirm the tables `contact_messages`, `partnership_inquiries`, `job_applications`, and `newsletter_subscribers`.
 4. Confirm the private storage bucket `career-documents`. It is not public, and the migration does not add a public read policy.
 5. Put the project URL and service role key in the server environment.
 
@@ -63,6 +63,7 @@ CV uploads accept PDF, DOC, and DOCX up to 4 MB. The limit matches a typical ser
 - `POST /api/contact`
 - `POST /api/partnerships`
 - `POST /api/careers`
+- `POST /api/subscribe`
 
 Each handler checks the request origin, applies an in-memory rate limit (5 submissions per 10 minutes per network address and form), rejects a hidden honeypot field, and rejects submissions that arrive in under 1.5 seconds or after 12 hours. Inputs are validated with Zod and stripped of control characters and angle brackets before insert. The rate limit is per server instance. It is not a substitute for a shared limiter if you later run many instances under heavy abuse.
 

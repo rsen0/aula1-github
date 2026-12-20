@@ -8,16 +8,32 @@ import { Consent, Field, FormBanner, Honeypot, SelectInput, SubmitButton, TextAr
 
 type Status = "idle" | "submitting" | "success" | "error";
 
-export function CareerForm() {
+export function CareerForm({
+  position,
+  onPositionChange,
+  session,
+}: {
+  position: string;
+  onPositionChange: (value: string) => void;
+  session: number;
+}) {
   const started = useRef(0);
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [fileName, setFileName] = useState("");
+  const [seenSession, setSeenSession] = useState(session);
 
   useEffect(() => {
     started.current = Date.now();
   }, []);
+
+  if (session !== seenSession) {
+    setSeenSession(session);
+    setStatus("idle");
+    setMessage("");
+    setErrors({});
+  }
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -100,7 +116,15 @@ export function CareerForm() {
         </Field>
       </div>
       <Field label="Position of interest" name="position_interest" required error={errors.position_interest}>
-        {(props) => <SelectInput {...props} options={interestAreas} placeholder="Select an area" />}
+        {(props) => (
+          <SelectInput
+            {...props}
+            options={interestAreas}
+            placeholder="Select an area"
+            value={position}
+            onValueChange={onPositionChange}
+          />
+        )}
       </Field>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="LinkedIn profile" name="linkedin_url" error={errors.linkedin_url} hint="Optional. Full URL.">
@@ -129,7 +153,7 @@ export function CareerForm() {
             required={props.required}
             aria-invalid={props.invalid || undefined}
             aria-describedby={props.describedBy}
-            className="field-control file:mr-3 file:border-0 file:bg-transparent file:text-sm file:text-navy"
+            className="field-control file:mr-3 file:border-0 file:bg-transparent file:text-sm file:text-ink"
             onChange={(event) => setFileName(event.target.files?.[0]?.name ?? "")}
           />
         )}

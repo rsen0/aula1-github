@@ -53,7 +53,7 @@ export default function TokenizationPage() {
         <Container className="grid gap-12 py-16 md:grid-cols-2">
           <article>
             <p className="font-mono text-[11px] tracking-[0.14em] text-muted uppercase">Issuer platform</p>
-            <h2 className="mt-3 text-2xl font-medium tracking-[-0.02em] text-navy">The operator of the token system</h2>
+            <h2 className="mt-3 text-2xl font-medium tracking-[-0.02em] text-ink">The operator of the token system</h2>
             <p className="mt-4 text-[16px] leading-7 text-body">
               For the team that ships the contracts, the daily question is whether administration matched the change
               window: who paused, who upgraded, which eligibility list moved, which distribution was executed. A record
@@ -63,7 +63,7 @@ export default function TokenizationPage() {
           </article>
           <article className="md:border-l md:border-line md:pl-10">
             <p className="font-mono text-[11px] tracking-[0.14em] text-muted uppercase">Permissioned transfer</p>
-            <h2 className="mt-3 text-2xl font-medium tracking-[-0.02em] text-navy">The team that integrates the token</h2>
+            <h2 className="mt-3 text-2xl font-medium tracking-[-0.02em] text-ink">The team that integrates the token</h2>
             <p className="mt-4 text-[16px] leading-7 text-body">
               A venue or application that lists a permissioned asset inherits its pause switch and its allow-list. The
               useful signal is that the switch moved, delivered to the team that has to halt a market or explain a failed
@@ -74,7 +74,7 @@ export default function TokenizationPage() {
       </section>
 
       <Container className="py-14">
-        <h2 className="text-xl text-navy">Expected benefit, if the record exists</h2>
+        <h2 className="text-xl text-ink">Expected benefit, if the record exists</h2>
         <p className="mt-4 max-w-[68ch] text-[16px] leading-7 text-body">
           Administration stops being a side channel that is reconstructed from a block explorer during an incident.
           Issuance, eligibility, and redemption changes sit in the same history as ordinary transfers. That is the

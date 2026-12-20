@@ -25,7 +25,7 @@ export function MonitoringSurface() {
           <tbody>
             {rows.map((row) => (
               <tr key={row[1]} className="border-t border-line">
-                <td className="py-3 text-navy">{row[0]}</td>
+                <td className="py-3 text-ink">{row[0]}</td>
                 <td className="py-3 font-mono text-[12px] text-accent-deep">{row[1]}</td>
                 <td className="py-3 text-body">{row[2]}</td>
               </tr>
@@ -48,11 +48,38 @@ export function DependencyMap() {
 
   return (
     <Frame label="Protocol surface" aside="DeFi" note="A dependency sketch. Names are roles, not integrations.">
+      <svg viewBox="0 0 360 168" className="mb-4 h-auto w-full" role="img" aria-label="Protocol dependency sketch">
+        <rect x="128" y="64" width="104" height="40" rx="3" fill="#0c1218" stroke="#7eb4d0" />
+        <text x="180" y="88" textAnchor="middle" fill="#e7eef4" fontSize="12" fontFamily="var(--font-ibm-plex-mono), ui-monospace, monospace">
+          Protocol
+        </text>
+        {[
+          [28, 18, "Oracle"],
+          [248, 18, "Governance"],
+          [28, 118, "Admin"],
+          [228, 118, "External"],
+        ].map(([x, y, label]) => (
+          <g key={String(label)}>
+            <line x1="180" y1="84" x2={Number(x) + 52} y2={Number(y) + 16} stroke="#3a4d5e" />
+            <rect x={Number(x)} y={Number(y)} width="104" height="32" rx="3" fill="#0c1218" stroke="#3a4d5e" />
+            <text
+              x={Number(x) + 52}
+              y={Number(y) + 20}
+              textAnchor="middle"
+              fill="#b3c0cb"
+              fontSize="11"
+              fontFamily="var(--font-ibm-plex-mono), ui-monospace, monospace"
+            >
+              {label}
+            </text>
+          </g>
+        ))}
+      </svg>
       <ul className="space-y-2">
         {nodes.map((node, index) => (
           <li key={node.name} className="grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-3 border border-line px-3 py-2">
             <span className="font-mono text-[11px] text-muted">{String(index + 1).padStart(2, "0")}</span>
-            <span className="text-sm text-navy">{node.name}</span>
+            <span className="text-sm text-ink">{node.name}</span>
             <span className="font-mono text-[11px] text-muted">{node.detail}</span>
           </li>
         ))}
@@ -78,7 +105,7 @@ export function AssetLanes() {
             </p>
             <ul>
               {lane.items.map((item) => (
-                <li key={item} className="border-b border-line px-3 py-2 text-sm text-navy last:border-b-0">
+                <li key={item} className="border-b border-line px-3 py-2 text-sm text-ink last:border-b-0">
                   {item}
                 </li>
               ))}
@@ -96,7 +123,7 @@ export function ServiceBoundary() {
       <div className="grid gap-3 md:grid-cols-2">
         <div className="border border-line p-4">
           <p className="font-mono text-[10px] tracking-[0.14em] text-muted uppercase">Remains with the operator</p>
-          <ul className="mt-3 space-y-2 text-sm text-navy">
+          <ul className="mt-3 space-y-2 text-sm text-ink">
             <li>Nodes, RPC, and data access</li>
             <li>Customer traffic and SLAs</li>
             <li>Key management and signing</li>
@@ -104,7 +131,7 @@ export function ServiceBoundary() {
         </div>
         <div className="border border-line bg-sand p-4">
           <p className="font-mono text-[10px] tracking-[0.14em] text-accent-deep uppercase">Observation layer</p>
-          <ul className="mt-3 space-y-2 text-sm text-navy">
+          <ul className="mt-3 space-y-2 text-sm text-ink">
             <li>Normalized change records</li>
             <li>Dependency and permission context</li>
             <li>Signals for internal review</li>
@@ -131,7 +158,7 @@ export function AssetLifecycle() {
         {stages.map(([title, detail], index) => (
           <li key={title} className="bg-paper p-4">
             <p className="font-mono text-[11px] text-muted">{String(index + 1).padStart(2, "0")}</p>
-            <p className="mt-2 text-navy">{title}</p>
+            <p className="mt-2 text-ink">{title}</p>
             <p className="mt-1 text-sm leading-6 text-body">{detail}</p>
           </li>
         ))}
@@ -152,9 +179,9 @@ export function WorkingModel() {
     <ol className="border-l border-line">
       {steps.map(([title, text], index) => (
         <li key={title} className="relative pb-8 pl-8 last:pb-0">
-          <span className="absolute top-0.5 -left-[5px] h-2.5 w-2.5 bg-navy" />
+          <span className="absolute top-0.5 -left-[5px] h-2.5 w-2.5 bg-accent" />
           <p className="font-mono text-[11px] text-muted">{String(index + 1).padStart(2, "0")}</p>
-          <h3 className="mt-1 text-lg text-navy">{title}</h3>
+          <h3 className="mt-1 text-lg text-ink">{title}</h3>
           <p className="mt-2 max-w-[58ch] text-body">{text}</p>
         </li>
       ))}
@@ -174,7 +201,7 @@ export function IngestionSketch() {
         ].map(([title, detail], index) => (
           <li key={title} className="border border-line px-3 py-3">
             <p className="font-mono text-[11px] text-muted">0{index + 1}</p>
-            <p className="mt-2 text-sm text-navy">{title}</p>
+            <p className="mt-2 text-sm text-ink">{title}</p>
             <p className="mt-1 text-[13px] text-body">{detail}</p>
           </li>
         ))}

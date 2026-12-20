@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { IntroPlate } from "@/components/motion/intro-plate";
 
 export function Container({
   children,
@@ -7,7 +8,7 @@ export function Container({
   children: React.ReactNode;
   className?: string;
 }) {
-  return <div className={`mx-auto w-full max-w-[1200px] px-5 sm:px-8 ${className}`}>{children}</div>;
+  return <div className={`mx-auto w-full max-w-[1240px] px-5 sm:px-8 ${className}`}>{children}</div>;
 }
 
 export function PageIntro({
@@ -23,12 +24,16 @@ export function PageIntro({
 }) {
   return (
     <header className="relative overflow-hidden border-b border-line">
-      <Container className="relative grid gap-8 py-14 md:grid-cols-12 md:py-20">
+      <div className="page-intro-grid pointer-events-none absolute inset-0" aria-hidden="true" />
+      <Container className="relative grid items-center gap-10 py-14 md:grid-cols-12 md:py-20">
         <div className="md:col-span-7">
           <p className="eyebrow">{eyebrow}</p>
           <h1 className="h-page mt-4">{title}</h1>
           <p className="lede mt-6">{lede}</p>
           {children}
+        </div>
+        <div className="md:col-span-5">
+          <IntroPlate />
         </div>
       </Container>
     </header>
@@ -60,7 +65,7 @@ export function TextLink({
   return (
     <Link
       href={href}
-      className={`otl-btn inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-[14px] ${tones[tone][variant]}`}
+      className={`otl-btn inline-flex items-center gap-2 px-4 py-2.5 text-[14px] ${tones[tone][variant]}`}
     >
       {children}
       <span className="otl-arrow" aria-hidden="true">
@@ -85,10 +90,10 @@ export function Frame({
 }) {
   return (
     <figure className={`relative border ${dark ? "border-white/15 bg-navy-2" : "border-line bg-paper"}`}>
-      <span className={`absolute -top-px -left-px h-2 w-2 border-t border-l ${dark ? "border-mist" : "border-navy"}`} />
-      <span className={`absolute -top-px -right-px h-2 w-2 border-t border-r ${dark ? "border-mist" : "border-navy"}`} />
-      <span className={`absolute -bottom-px -left-px h-2 w-2 border-b border-l ${dark ? "border-mist" : "border-navy"}`} />
-      <span className={`absolute -right-px -bottom-px h-2 w-2 border-r border-b ${dark ? "border-mist" : "border-navy"}`} />
+      <span className={`absolute -top-px -left-px h-2 w-2 border-t border-l ${dark ? "border-mist" : "border-accent"}`} />
+      <span className={`absolute -top-px -right-px h-2 w-2 border-t border-r ${dark ? "border-mist" : "border-accent"}`} />
+      <span className={`absolute -bottom-px -left-px h-2 w-2 border-b border-l ${dark ? "border-mist" : "border-accent"}`} />
+      <span className={`absolute -right-px -bottom-px h-2 w-2 border-r border-b ${dark ? "border-mist" : "border-accent"}`} />
       <figcaption
         className={`flex items-center justify-between gap-4 border-b px-4 py-2.5 font-mono text-[10px] tracking-[0.16em] uppercase ${
           dark ? "border-white/10 text-mist-dim" : "border-line text-muted"
@@ -117,7 +122,7 @@ export function CodeFigure({
   caption?: string;
 }) {
   return (
-    <figure className="my-8 border border-line">
+    <figure className="my-8 overflow-hidden rounded-xl border border-line">
       <figcaption className="flex items-center justify-between gap-4 border-b border-line bg-sand px-4 py-2 font-mono text-[10px] tracking-[0.14em] text-muted uppercase">
         <span>{label}</span>
         <span>Illustrative</span>
@@ -144,7 +149,7 @@ export function ClosingBand({
   action?: string;
 }) {
   return (
-    <section className="bg-navy text-sand">
+    <section className="bg-navy text-ink">
       <Container className="relative grid gap-8 py-20 md:grid-cols-12 md:py-28">
         <div className="md:col-span-8">
           <p className="text-sm text-mist">{eyebrow}</p>
@@ -165,7 +170,7 @@ export function ClosingBand({
 
 export function LegalNotice() {
   return (
-    <p className="border border-[#e2d2bf] bg-[#f7f1e8] px-4 py-3 text-sm leading-6 text-ink">
+    <p className="border border-line-strong bg-sand px-4 py-3 text-sm leading-6 text-ink">
       Draft for professional review. This text is a working document. It is not legal advice.
       The legal entity name, registered office, and any representative details have to be confirmed before publication.
     </p>

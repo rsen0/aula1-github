@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
+import { SubscribeForm } from "@/components/forms/subscribe-form";
 import { mdxComponents } from "@/components/insights/mdx";
 import { Container } from "@/components/ui/primitives";
 import { rehypeHeadingIds } from "@/lib/heading-ids";
@@ -80,7 +81,7 @@ async function ArticleView({ params }: { params: Promise<{ slug: string }> }) {
         </Link>
         <span> · {article.category}</span>
       </p>
-      <h1 className="mt-4 max-w-[20em] text-[2.1rem] leading-[1.15] font-medium tracking-[-0.022em] text-navy md:text-[2.5rem]">
+      <h1 className="mt-4 max-w-[20em] text-[2.1rem] leading-[1.15] font-medium tracking-[-0.022em] text-ink md:text-[2.5rem]">
         {article.title}
       </h1>
       <p className="lede mt-5">{article.description}</p>
@@ -123,7 +124,7 @@ async function ArticleView({ params }: { params: Promise<{ slug: string }> }) {
               <ul className="mt-4 space-y-3">
                 {related.map((item) => (
                   <li key={item.slug}>
-                    <Link href={`/insights/${item.slug}`} className="text-navy">
+                    <Link href={`/insights/${item.slug}`} className="text-ink">
                       {item.title}
                     </Link>
                     <span className="mt-1 block text-sm text-muted">{item.category}</span>
@@ -132,6 +133,17 @@ async function ArticleView({ params }: { params: Promise<{ slug: string }> }) {
               </ul>
             </aside>
           ) : null}
+
+          <aside className="mt-14 max-w-[68ch] border-t border-line pt-8">
+            <p className="font-mono text-[10px] tracking-[0.16em] text-muted uppercase">Subscribe</p>
+            <h2 className="mt-3 text-xl text-ink">Receive the next note.</h2>
+            <p className="mt-3 text-sm leading-6 text-body">
+              Insights updates only. No promotional mail.
+            </p>
+            <div className="mt-6">
+              <SubscribeForm source="article" />
+            </div>
+          </aside>
         </div>
 
         <nav aria-label="Contents" className="hidden lg:block">
@@ -142,7 +154,7 @@ async function ArticleView({ params }: { params: Promise<{ slug: string }> }) {
                 .filter((heading) => heading.level === 2)
                 .map((heading) => (
                   <li key={heading.id}>
-                    <a href={`#${heading.id}`} className="text-sm leading-5 text-body hover:text-navy">
+                    <a href={`#${heading.id}`} className="text-sm leading-5 text-body hover:text-ink">
                       {heading.text}
                     </a>
                   </li>
