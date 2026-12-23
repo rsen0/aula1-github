@@ -12,6 +12,8 @@ export const metadata: Metadata = createMetadata({
   path: "/insights",
 });
 
+export const ensureStatic = "navigation";
+
 export default async function InsightsPage() {
   const articles = await getArticles();
   const [featured, ...rest] = articles;
@@ -20,6 +22,7 @@ export default async function InsightsPage() {
   return (
     <>
       <PageIntro
+        path="/insights"
         eyebrow="Insights"
         title="Notes from the engineering work."
         lede="Technical writing on infrastructure, contract monitoring, and the assumptions a real-time system has to make. Company announcements are published only when there is something confirmed to report. There are none in this index."

@@ -10,10 +10,13 @@ export const metadata: Metadata = createMetadata({
   path: "/solutions/tokenization",
 });
 
+export const ensureStatic = "navigation";
+
 export default function TokenizationPage() {
   return (
     <>
       <PageIntro
+        path="/solutions/tokenization"
         eyebrow="Solutions · Tokenization"
         title="Permissioned assets have an administration layer. It should be visible."
         lede="Tokenization platforms coordinate issuance, eligibility, transfer limits, corporate actions, and redemption. Much of the operational risk sits in that administration, not in the transfer that finally moves a balance."

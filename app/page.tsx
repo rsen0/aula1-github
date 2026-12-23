@@ -16,6 +16,8 @@ export const metadata: Metadata = {
   },
 };
 
+export const ensureStatic = "navigation";
+
 export default function Page() {
   return <HomePage />;
 }

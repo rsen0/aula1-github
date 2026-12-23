@@ -21,10 +21,13 @@ const audiences = [
   ["Research and security engineering teams", "Groups whose reviews depend on knowing what changed, not only on reading a diff."],
 ];
 
+export const ensureStatic = "navigation";
+
 export default function PartnershipsPage() {
   return (
     <>
       <PageIntro
+        path="/company/partnerships"
         eyebrow="Company · Partnerships"
         title="Looking for engineering collaborations that can last."
         lede="OrionTrustLabs is a technology company. The partnerships we want are with people who build, operate, or secure blockchain systems and who are willing to work on the monitoring problem in detail. This is not a logo program, a reseller list, or a request for endorsements."

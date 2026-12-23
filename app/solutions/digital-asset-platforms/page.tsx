@@ -10,10 +10,13 @@ export const metadata: Metadata = createMetadata({
   path: "/solutions/digital-asset-platforms",
 });
 
+export const ensureStatic = "navigation";
+
 export default function DigitalAssetsPage() {
   return (
     <>
       <PageIntro
+        path="/solutions/digital-asset-platforms"
         eyebrow="Solutions · Digital asset platforms"
         title="Where did it move, and was that path expected?"
         lede="Platforms that hold, route, or account for digital assets already have ledgers. The missing piece is often the link between an on-chain movement and the control that allowed it."

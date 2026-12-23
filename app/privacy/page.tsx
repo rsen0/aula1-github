@@ -9,6 +9,8 @@ export const metadata: Metadata = createMetadata({
   path: "/privacy",
 });
 
+export const ensureStatic = "navigation";
+
 export default function PrivacyPage() {
   return (
     <Container className="py-14 md:py-20">

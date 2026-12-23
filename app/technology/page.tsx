@@ -12,10 +12,13 @@ export const metadata: Metadata = createMetadata({
   path: "/technology",
 });
 
+export const ensureStatic = "navigation";
+
 export default function TechnologyPage() {
   return (
     <>
       <PageIntro
+        path="/technology"
         eyebrow="Technology"
         title="Engineering notes for people who will have to operate this."
         lede="This page is written for CTOs, architects, and senior blockchain engineers. It describes how the infrastructure is being designed. Examples are illustrative. They are not benchmarks, and they are not a list of supported networks or completed integrations."

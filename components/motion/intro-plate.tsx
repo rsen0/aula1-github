@@ -1,7 +1,3 @@
-"use client";
-
-import { usePathname } from "next/navigation";
-
 type Plate = {
   kicker: string;
   title: string;
@@ -226,8 +222,8 @@ const figures = {
   converge: Converge,
 };
 
-export function IntroPlate() {
-  const plate = plateFor(usePathname());
+export function IntroPlate({ path }: { path: string }) {
+  const plate = plateFor(path);
   const Figure = figures[plate.kind];
 
   return (

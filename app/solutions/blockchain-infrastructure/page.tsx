@@ -11,10 +11,13 @@ export const metadata: Metadata = createMetadata({
   path: "/solutions/blockchain-infrastructure",
 });
 
+export const ensureStatic = "navigation";
+
 export default function InfrastructureSolutionPage() {
   return (
     <>
       <PageIntro
+        path="/solutions/blockchain-infrastructure"
         eyebrow="Solutions · Infrastructure providers"
         title="Your stack is the product. The protocols on top of it still move."
         lede="Node operators, RPC providers, indexers, and other access-layer companies are asked about incidents in systems they do not control. An observation layer is a way to answer with records, without pretending to operate the customer’s protocol."

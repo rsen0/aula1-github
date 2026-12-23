@@ -14,10 +14,13 @@ export const metadata: Metadata = createMetadata({
   path: "/platform",
 });
 
+export const ensureStatic = "navigation";
+
 export default function PlatformPage() {
   return (
     <>
       <PageIntro
+        path="/platform"
         eyebrow="Platform"
         title="Infrastructure for on-chain visibility."
         lede="OrionTrustLabs is designing a platform that turns public chain data into an operational record: what changed in a protocol, which permissions moved, and which dependencies were involved. This page describes that direction. It does not describe a system you can log into."

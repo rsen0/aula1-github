@@ -9,6 +9,8 @@ export const metadata: Metadata = createMetadata({
   path: "/cookies",
 });
 
+export const ensureStatic = "navigation";
+
 export default function CookiesPage() {
   return (
     <Container className="py-14 md:py-20">

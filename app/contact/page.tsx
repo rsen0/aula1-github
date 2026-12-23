@@ -20,10 +20,13 @@ const categoryNotes: Record<(typeof inquiryCategories)[number], string> = {
   Careers: "An expression of interest. The careers form is the better path if you are attaching a CV.",
 };
 
+export const ensureStatic = "navigation";
+
 export default function ContactPage() {
   return (
     <>
       <PageIntro
+        path="/contact"
         eyebrow={`Contact · ${site.location}`}
         title="Write with the system you operate."
         lede="OrionTrustLabs reads inquiries directly. Tell us who you are and what you want to talk about. There is no published office address and no claim of a response time."

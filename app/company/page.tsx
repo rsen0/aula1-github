@@ -20,10 +20,13 @@ const principles = [
   ["Long-term collaboration", "Protocol knowledge sits with the teams who ship it. The infrastructure gets better when that knowledge is maintained, not extracted once."],
 ];
 
+export const ensureStatic = "navigation";
+
 export default function CompanyPage() {
   return (
     <>
       <PageIntro
+        path="/company"
         eyebrow="Company"
         title="A startup focused on the operational record of on-chain systems."
         lede="OrionTrustLabs is a technology company developing infrastructure for blockchain security and protocol intelligence. The company is early. This site describes the work, not a history of customers, rounds, or offices."

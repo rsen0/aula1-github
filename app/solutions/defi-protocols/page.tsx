@@ -19,10 +19,13 @@ const surfaces = [
   ["Asset flow", "Vault shares, debt, and liquidations.", "The question is whether the path matches the one the team expects."],
 ];
 
+export const ensureStatic = "navigation";
+
 export default function DefiPage() {
   return (
     <>
       <PageIntro
+        path="/solutions/defi-protocols"
         eyebrow="Solutions · DeFi protocols"
         title="The market keeps running while the admin surface changes."
         lede="DeFi protocols are compositions. A lending market, a stablecoin, or an exchange is a set of contracts plus the systems they trust. Monitoring has to follow that composition, not a single token address."

@@ -45,10 +45,13 @@ const rows = [
   },
 ];
 
+export const ensureStatic = "navigation";
+
 export default function SolutionsPage() {
   return (
     <>
       <PageIntro
+        path="/solutions"
         eyebrow="Solutions"
         title="Different operators, the same missing record."
         lede="The audiences below do not need the same dashboard. They need a reliable account of on-chain change in the systems they already run. These pages describe that problem and the infrastructure being built toward it. They are not case studies, and they are not a list of deployments."

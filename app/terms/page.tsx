@@ -9,6 +9,8 @@ export const metadata: Metadata = createMetadata({
   path: "/terms",
 });
 
+export const ensureStatic = "navigation";
+
 export default function TermsPage() {
   return (
     <Container className="py-14 md:py-20">

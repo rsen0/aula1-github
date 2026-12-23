@@ -1,6 +1,7 @@
 import "server-only";
 import fs from "node:fs";
 import path from "node:path";
+import { cacheLife, cacheTag } from "next/cache";
 import matter from "gray-matter";
 
 export const insightCategories = [
@@ -123,6 +124,8 @@ function loadArticles(): Article[] {
 
 export async function getArticles() {
   "use cache";
+  cacheLife("days");
+  cacheTag("insights");
   return loadArticles();
 }
 

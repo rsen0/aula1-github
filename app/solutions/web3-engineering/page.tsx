@@ -11,10 +11,13 @@ export const metadata: Metadata = createMetadata({
   path: "/solutions/web3-engineering",
 });
 
+export const ensureStatic = "navigation";
+
 export default function EngineeringTeamsPage() {
   return (
     <>
       <PageIntro
+        path="/solutions/web3-engineering"
         eyebrow="Solutions · Engineering teams"
         title="The people who ship the contracts already know which changes matter."
         lede="Generic watchers treat every address the same. Engineering teams do not. This page is about working with those teams to name a surface, agree the signals, and design an interface that fits the way they already operate."

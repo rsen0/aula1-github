@@ -12,11 +12,13 @@ export function Container({
 }
 
 export function PageIntro({
+  path,
   eyebrow,
   title,
   lede,
   children,
 }: {
+  path: string;
   eyebrow: string;
   title: string;
   lede: string;
@@ -33,7 +35,7 @@ export function PageIntro({
           {children}
         </div>
         <div className="md:col-span-5">
-          <IntroPlate />
+          <IntroPlate path={path} />
         </div>
       </Container>
     </header>
