@@ -41,7 +41,7 @@ export const collaborationAreas = [
   "Joint technical initiatives",
 ] as const;
 
-export const interestAreas = [
+export const engineeringAreas = [
   "Senior Blockchain Engineer",
   "Smart Contract Engineer",
   "Blockchain Infrastructure Engineer",
@@ -51,6 +51,19 @@ export const interestAreas = [
   "Technical Architect",
   "General engineering interest",
 ] as const;
+
+export const businessAreas = [
+  "Partnerships Manager",
+  "Marketing and Communications Specialist",
+  "Operations Coordinator",
+  "Talent Acquisition Specialist",
+  "Customer Success Manager",
+  "Product Designer",
+  "Financial Analyst",
+  "Compliance Specialist",
+] as const;
+
+export const interestAreas = [...engineeringAreas, ...businessAreas] as const;
 
 export type InquiryCategory = (typeof inquiryCategories)[number];
 export type CollaborationArea = (typeof collaborationAreas)[number];

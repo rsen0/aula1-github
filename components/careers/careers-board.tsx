@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { RoleFigure } from "@/components/careers/role-figure";
 import { CareerForm } from "@/components/forms/career-form";
 import { Container } from "@/components/ui/primitives";
 import { careerRoles } from "@/lib/careers";
+import { engineeringAreas } from "@/lib/site";
 
 export function CareersBoard() {
   const [index, setIndex] = useState(0);
@@ -36,8 +37,7 @@ export function CareersBoard() {
           <div className="max-w-[40rem]">
             <h2 className="h-section">Choose an area</h2>
             <p className="mt-3 text-[15.5px] leading-7 text-body">
-              Select a role to see the work it sits on. These are areas of interest, not open seats with a salary or a
-              closing date.
+              Select a role to explore the work and experience we look for.
             </p>
           </div>
           <p className="font-mono text-[12px] text-muted">
@@ -48,9 +48,12 @@ export function CareersBoard() {
         <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {careerRoles.map((item, itemIndex) => {
             const active = itemIndex === index;
+            const heading = itemIndex === 0 ? "Engineering roles"
+              : itemIndex === engineeringAreas.length ? "Non-technical roles" : null;
             return (
+              <Fragment key={item.title}>
+                {heading && <h3 className="col-span-full mt-3 text-xl text-ink">{heading}</h3>}
               <button
-                key={item.title}
                 type="button"
                 aria-pressed={active}
                 onClick={() => choose(itemIndex)}
@@ -62,6 +65,7 @@ export function CareersBoard() {
                 <span className="mt-1 block text-[15px] text-ink">{item.title}</span>
                 <span className="mt-1 block text-[13px] leading-5 text-body">{item.summary}</span>
               </button>
+              </Fragment>
             );
           })}
         </div>

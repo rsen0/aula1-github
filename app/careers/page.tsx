@@ -6,7 +6,7 @@ import { createMetadata } from "@/lib/seo";
 export const metadata: Metadata = createMetadata({
   title: "Careers",
   description:
-    "Engineering areas OrionTrustLabs is interested in, and a form for sending a CV. These are not confirmed job openings.",
+    "Explore engineering and non-technical roles at OrionTrustLabs and submit your CV for future opportunities.",
   path: "/careers",
 });
 
@@ -18,7 +18,7 @@ export default function CareersPage() {
       <PageIntro
         path="/careers"
         eyebrow="Careers"
-        title="Areas of engineering interest."
+        title="Engineering and non-technical roles."
         lede="OrionTrustLabs is early, and these are not open requisitions. Each area below is the kind of work the company expects to need. If your experience lines up, send an application. It is stored privately and read by the company."
       />
       <CareersBoard />

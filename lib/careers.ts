@@ -1,6 +1,8 @@
 import { interestAreas, type InterestArea } from "@/lib/site";
 
-export type CareerFigure = "cursor" | "contract" | "ingest" | "record" | "signal" | "ops" | "boundary" | "path";
+export type CareerFigure = "cursor" | "contract" | "ingest" | "record" | "signal" | "ops" | "boundary" | "path"
+  | "partnerships" | "communications" | "operations" | "recruiting"
+  | "success" | "design" | "finance" | "compliance";
 
 export type CareerRole = {
   title: InterestArea;
@@ -114,6 +116,102 @@ export const careerRoles: readonly CareerRole[] = [
     ],
     background: "Experience that is specific. Interest by itself is not the fit.",
     figure: "path",
+  },
+  {
+    title: "Partnerships Manager",
+    summary: "Build relationships with protocol teams and infrastructure providers.",
+    work: "Guide a potential partnership from the first conversation through a joint pilot.",
+    focus: [
+      "Interview partners about gaps in their monitoring process.",
+      "Agree on a pilot scope and how both teams will measure success.",
+      "Review results with partners and document next steps.",
+    ],
+    background: "You have managed B2B partnerships and coordinated pilots across organizations.",
+    figure: "partnerships",
+  },
+  {
+    title: "Marketing and Communications Specialist",
+    summary: "Explain blockchain security research to business audiences.",
+    work: "Work with researchers to publish accurate, accessible updates.",
+    focus: [
+      "Interview engineers and turn their findings into articles.",
+      "Check product claims with the people who built each feature.",
+      "Use reader feedback to plan future publications.",
+    ],
+    background: "You have edited complex material for readers outside the field.",
+    figure: "communications",
+  },
+  {
+    title: "Operations Coordinator",
+    summary: "Keep vendor, purchasing and team workflows on schedule.",
+    work: "Make routine company processes easy for a growing team to follow.",
+    focus: [
+      "Track vendor renewals, invoices and approval deadlines.",
+      "Maintain onboarding checklists and internal guides.",
+      "Identify recurring delays and simplify handoffs.",
+    ],
+    background: "You have coordinated daily operations for a small team and handled confidential records.",
+    figure: "operations",
+  },
+  {
+    title: "Talent Acquisition Specialist",
+    summary: "Help teams define hiring needs and guide candidates through interviews.",
+    work: "Coordinate recruiting from the initial role brief to candidate follow-up.",
+    focus: [
+      "Write role descriptions with hiring managers.",
+      "Coordinate interviews and communicate timelines to candidates.",
+      "Organize structured feedback and protect candidate information.",
+    ],
+    background: "You have managed recruiting processes and candidate communications.",
+    figure: "recruiting",
+  },
+  {
+    title: "Customer Success Manager",
+    summary: "Help customers fit security alerts into their daily routines.",
+    work: "Guide teams through onboarding and follow up on how they use alerts.",
+    focus: [
+      "Agree with each customer on who reviews alerts and when.",
+      "Run onboarding sessions using scenarios from the customer’s workflow.",
+      "Bring recurring questions to the product team with concrete examples.",
+    ],
+    background: "You have helped business customers adopt software across multiple teams.",
+    figure: "success",
+  },
+  {
+    title: "Product Designer",
+    summary: "Design dashboards that help analysts decide what to investigate first.",
+    work: "Observe how analysts review incidents and test designs with them.",
+    focus: [
+      "Map the steps from receiving an alert to reviewing the evidence.",
+      "Prototype ways to show severity and uncertainty without relying on color alone.",
+      "Test whether analysts can find the source of a flagged event.",
+    ],
+    background: "Your portfolio shows how user research shaped a complex interface.",
+    figure: "design",
+  },
+  {
+    title: "Financial Analyst",
+    summary: "Forecast operating costs and explain changes in spending.",
+    work: "Help teams understand how infrastructure and hiring decisions affect the budget.",
+    focus: [
+      "Compare monthly spending with forecasts and explain significant differences.",
+      "Model how data volume affects infrastructure costs.",
+      "Prepare budget scenarios for hiring and vendor renewals.",
+    ],
+    background: "You have built financial models and explained their assumptions to budget owners.",
+    figure: "finance",
+  },
+  {
+    title: "Compliance Specialist",
+    summary: "Coordinate customer reviews and keep compliance records current.",
+    work: "Connect customer requirements with evidence of how the company operates.",
+    focus: [
+      "Gather evidence for customer due diligence questionnaires.",
+      "Track policy reviews, owners and deadlines.",
+      "Work with legal and security teams to resolve gaps in documentation.",
+    ],
+    background: "You have coordinated audits or compliance reviews for a software company.",
+    figure: "compliance",
   },
 ];
 

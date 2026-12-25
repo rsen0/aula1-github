@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Handshake, Megaphone, ClipboardList, Users, Headset, PenTool, ChartColumn, ShieldCheck } from "lucide-react";
 import type { CareerFigure } from "@/lib/careers";
 
 const ink = "#9ec0db";
@@ -149,6 +150,14 @@ const figures: Record<CareerFigure, () => ReactNode> = {
   ops: OpsFigure,
   boundary: BoundaryFigure,
   path: PathFigure,
+  partnerships: () => <Handshake x={108} y={58} size={104} color={ink} strokeWidth={1} />,
+  communications: () => <Megaphone x={108} y={58} size={104} color={ink} strokeWidth={1} />,
+  operations: () => <ClipboardList x={108} y={58} size={104} color={ink} strokeWidth={1} />,
+  recruiting: () => <Users x={108} y={58} size={104} color={ink} strokeWidth={1} />,
+  success: () => <Headset x={108} y={58} size={104} color={ink} strokeWidth={1} />,
+  design: () => <PenTool x={108} y={58} size={104} color={ink} strokeWidth={1} />,
+  finance: () => <ChartColumn x={108} y={58} size={104} color={ink} strokeWidth={1} />,
+  compliance: () => <ShieldCheck x={108} y={58} size={104} color={ink} strokeWidth={1} />,
 };
 
 export function RoleFigure({ figure, label }: { figure: CareerFigure; label: string }) {

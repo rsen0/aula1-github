@@ -49,7 +49,7 @@ Public contact details live in `lib/site.ts`. `email` and `linkedin` are empty u
 ## Database
 
 1. Create a Supabase project. An EU region such as Frankfurt (`eu-central-1`) is a reasonable default. This repository does not assume a region has already been chosen.
-2. In the SQL editor, run the files in `supabase/migrations/` in numeric order. Existing installations with migrations 0001 and 0002 only need `0003_application_os.sql` to add `job_applications.operating_system`.
+2. In the SQL editor, run outstanding files in `supabase/migrations/` in numeric order. Apply `0004_non_technical_roles.sql` before deploying the new careers options.
 3. Confirm the tables `contact_messages`, `partnership_inquiries`, `job_applications`, and `newsletter_subscribers`.
 4. Confirm the private storage bucket `career-documents`. It is not public, and the migration does not add a public read policy.
 5. Put the project URL and service role key in the server environment.
