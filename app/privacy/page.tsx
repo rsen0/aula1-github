@@ -47,7 +47,8 @@ export default function PrivacyPage() {
             <li>
               <strong>Career expressions of interest.</strong> Name, email, phone number if you provide one, country, area of
               interest, LinkedIn and GitHub URLs if you provide them, years of experience, any additional note, and the CV
-              file you upload.
+              file you upload. We store the operating system name reported by your browser with your application
+              for troubleshooting.
             </li>
             <li>
               <strong>Insights subscriptions.</strong> Email address, and the page on which the subscription was submitted.

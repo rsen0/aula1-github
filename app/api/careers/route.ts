@@ -1,3 +1,4 @@
+import { userAgent } from "next/server";
 import { validateCv } from "@/lib/files";
 import { guardForm, jsonFail, jsonOk, serviceUnavailable } from "@/lib/http";
 import { CV_BUCKET, getServiceClient } from "@/lib/supabase/admin";
@@ -45,7 +46,7 @@ export async function POST(request: Request) {
   }
 
   const input = parsed.data;
-  const inserted = await supabase.from("job_applications").insert({
+  const application = {
     full_name: cleanText(input.full_name),
     email: cleanText(input.email).toLowerCase(),
     phone: cleanNullable(input.phone),
@@ -59,7 +60,16 @@ export async function POST(request: Request) {
     cv_mime_type: cv.mime,
     cv_size_bytes: file.size,
     additional_information: cleanNullable(input.additional_information),
+  };
+  let inserted = await supabase.from("job_applications").insert({
+    ...application,
+    operating_system: userAgent(request).os.name ?? "Unknown",
   });
+
+  // Keep accepting applications while the new column reaches the PostgREST schema cache.
+  if (inserted.error?.code === "PGRST204" && inserted.error.message.includes("operating_system")) {
+    inserted = await supabase.from("job_applications").insert(application);
+  }
 
   if (inserted.error) {
     console.error("job_applications insert failed", inserted.error.message);
