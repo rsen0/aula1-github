@@ -65,10 +65,9 @@ export function guardForm(request: Request, bucket: string, form: FormData) {
 }
 
 export function serviceUnavailable() {
-  console.error("Supabase server credentials are not configured.");
   const message =
     process.env.NODE_ENV === "development"
-      ? "Supabase server credentials are not set. Add them to the server environment and try again."
+      ? "Check the server logs for a Supabase configuration error."
       : "Your submission could not be delivered. Please try again later.";
   return jsonFail(message, 503);
 }

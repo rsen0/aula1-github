@@ -1,3 +1,8 @@
+const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+const useDeploymentUrl =
+  process.env.VERCEL_URL &&
+  (!configuredUrl || /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(configuredUrl));
+
 /**
  * Public company configuration.
  * Leave email and LinkedIn empty until the values are verified.
@@ -9,7 +14,10 @@ export const site = {
   countryCode: "CH",
   description:
     "OrionTrustLabs is developing infrastructure for real-time blockchain security and protocol intelligence.",
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, ""),
+  url: (useDeploymentUrl
+    ? `https://${process.env.VERCEL_URL}`
+    : configuredUrl || "http://localhost:3000"
+  ).replace(/\/$/, ""),
   email: "",
   linkedin: "",
   copyrightYear: 2026,

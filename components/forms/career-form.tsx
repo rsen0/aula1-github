@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { interestAreas } from "@/lib/site";
-import { MAX_CV_BYTES } from "@/lib/files";
+import { validateCv } from "@/lib/files";
 import { careerFromForm } from "@/lib/validation";
 import { Consent, Field, FormBanner, Honeypot, SelectInput, SubmitButton, TextArea, TextInput } from "@/components/forms/fields";
 
@@ -18,6 +18,7 @@ export function CareerForm({
   session: number;
 }) {
   const started = useRef(0);
+  const errorSummary = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -27,6 +28,10 @@ export function CareerForm({
   useEffect(() => {
     started.current = Date.now();
   }, []);
+
+  useEffect(() => {
+    if (status === "error") errorSummary.current?.focus();
+  }, [status, errors]);
 
   if (session !== seenSession) {
     setSeenSession(session);
@@ -47,13 +52,17 @@ export function CareerForm({
       }
     }
 
+    setStatus("submitting");
     const file = data.get("cv");
-    if (!(file instanceof File) || file.size === 0) {
+    if (!(file instanceof File)) {
       nextErrors.cv = "Attach a CV.";
-    } else if (file.size > MAX_CV_BYTES) {
-      nextErrors.cv = "The CV must be 4 MB or smaller.";
-    } else if (!/\.(pdf|doc|docx)$/i.test(file.name)) {
-      nextErrors.cv = "Upload a PDF, DOC, or DOCX file.";
+    } else {
+      try {
+        const cv = await validateCv(file);
+        if (!cv.ok) nextErrors.cv = cv.message;
+      } catch {
+        nextErrors.cv = "The CV could not be read. Select the file again.";
+      }
     }
 
     if (Object.keys(nextErrors).length) {
@@ -63,7 +72,6 @@ export function CareerForm({
       return;
     }
 
-    setStatus("submitting");
     setErrors({});
     data.set("form_started_at", String(started.current));
 
@@ -99,7 +107,11 @@ export function CareerForm({
       <p className="text-sm text-muted">
         Required fields are marked with an asterisk. These roles are areas of interest, not published vacancies.
       </p>
-      {status === "error" && message ? <FormBanner tone="error" message={message} /> : null}
+      {status === "error" && message ? (
+        <div ref={errorSummary} tabIndex={-1} className="scroll-mt-24">
+          <FormBanner tone="error" message={Object.values(errors)[0] || message} />
+        </div>
+      ) : null}
       <Honeypot />
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Full name" name="full_name" required error={errors.full_name}>
