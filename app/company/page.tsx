@@ -29,7 +29,7 @@ export default function CompanyPage() {
         path="/company"
         eyebrow="Company"
         title="A startup focused on the operational record of on-chain systems."
-        lede="OrionTrustLabs is a technology company developing infrastructure for blockchain security and protocol intelligence. The company is early. This site describes the work, not a history of customers, rounds, or offices."
+        lede="OrionTrustLabs is a technology company developing infrastructure for blockchain security and protocol intelligence. We focus on how changes to contracts, permissions, and dependencies affect the teams that operate them."
       />
 
       <Container className="py-16">
@@ -96,13 +96,7 @@ export default function CompanyPage() {
               <Link href="/insights" className="text-accent-deep">
                 Insights
               </Link>{" "}
-              when they are worth a reader’s time. They are not presented as experimental findings or as company
-              announcements.
-            </p>
-            <p>
-              We do not publish a headcount, a funding history, or a roster of people. Those facts will be stated when
-              they are confirmed and relevant. Until then, the public record of the company is the technical position on
-              this site.
+              to share how we approach contract monitoring and the engineering decisions behind it.
             </p>
           </div>
         </Container>

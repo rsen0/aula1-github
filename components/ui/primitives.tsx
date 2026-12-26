@@ -169,12 +169,3 @@ export function ClosingBand({
     </section>
   );
 }
-
-export function LegalNotice() {
-  return (
-    <p className="border border-line-strong bg-sand px-4 py-3 text-sm leading-6 text-ink">
-      Draft for professional review. This text is a working document. It is not legal advice.
-      The legal entity name, registered office, and any representative details have to be confirmed before publication.
-    </p>
-  );
-}

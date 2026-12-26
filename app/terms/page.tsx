@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Container, LegalNotice } from "@/components/ui/primitives";
+import { Container } from "@/components/ui/primitives";
 import { site } from "@/lib/site";
 import { createMetadata } from "@/lib/seo";
 
@@ -14,14 +14,12 @@ export const ensureStatic = "navigation";
 export default function TermsPage() {
   return (
     <Container className="py-14 md:py-20">
-      <p className="eyebrow">Legal · Draft</p>
+      <p className="eyebrow">Legal</p>
       <h1 className="h-page mt-4">Terms of Use</h1>
-      <p className="mt-4 font-mono text-[12px] text-muted">Working draft · December 2026</p>
       <div className="mt-6 max-w-[72ch]">
-        <LegalNotice />
         <div className="prose-article mt-8">
           <p>
-            These terms govern use of the {site.name} website. They are a draft for counsel. They are not a contract for
+            These terms govern use of the {site.name} website. They do not constitute a contract for
             software, a service-level agreement, or an offer of employment.
           </p>
 
@@ -66,16 +64,13 @@ export default function TermsPage() {
             The site is provided as available information. To the extent Swiss law allows a limitation, {site.name} is not
             liable for decisions made solely from reading the site, or for loss arising from downtime or from an error in
             published text. Nothing in these terms limits liability that cannot legally be limited, including for unlawful
-            intent or gross negligence where mandatory law so provides. Counsel should settle this clause before
-            publication.
+            intent or gross negligence where mandatory law so provides.
           </p>
 
           <h2>Law</h2>
           <p>
-            The working assumption is that Swiss law governs these terms, excluding conflict-of-law rules that would point
-            elsewhere, and that the courts of Switzerland have jurisdiction, without taking away mandatory consumer or
-            data-protection forums that the law does not allow to be waived. The specific venue should be confirmed with
-            the company’s registered seat.
+            These terms are based on Swiss law. They do not limit any mandatory rights you have under applicable
+            consumer or data protection laws, including your right to bring a claim in a competent court.
           </p>
 
           <h2>Changes</h2>

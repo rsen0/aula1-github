@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, PageIntro } from "@/components/ui/primitives";
-import { formatDate, getArticles, insightCategories } from "@/lib/insights";
+import { getArticles, insightCategories } from "@/lib/insights";
 import { createMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createMetadata({
   title: "Insights",
   description:
-    "Engineering notes from OrionTrustLabs on blockchain infrastructure, smart contract monitoring, and protocol intelligence. Not a feed of fabricated announcements.",
+    "Engineering notes from OrionTrustLabs on blockchain infrastructure, smart contract monitoring, and protocol intelligence.",
   path: "/insights",
 });
 
@@ -24,7 +24,7 @@ export default async function InsightsPage() {
         path="/insights"
         eyebrow="Insights"
         title="Notes from the engineering work."
-        lede="Technical writing on infrastructure, contract monitoring, and the assumptions a real-time system has to make. Company announcements are published only when there is something confirmed to report. There are none in this index."
+        lede="Engineering notes on how we track contract changes, handle chain reorganizations, and decide when an on-chain event warrants an alert."
       />
       <Container className="grid gap-12 py-14 lg:grid-cols-12 lg:py-20">
         <aside className="lg:col-span-4">
@@ -51,7 +51,7 @@ export default async function InsightsPage() {
               </h2>
               <p className="mt-4 max-w-[62ch] text-[16.5px] leading-7 text-body">{featured.description}</p>
               <p className="mt-4 font-mono text-[12px] text-muted">
-                {formatDate(featured.published)} · {featured.readingMinutes} min read
+                {featured.readingMinutes} min read
               </p>
             </article>
           ) : (
@@ -61,10 +61,7 @@ export default async function InsightsPage() {
           <ul className="mt-2">
             {rest.map((article) => (
               <li key={article.slug} className="grid gap-3 border-b border-line py-6 md:grid-cols-12">
-                <p className="font-mono text-[12px] text-muted md:col-span-4">
-                  {formatDate(article.published)}
-                  <span className="mt-1 block text-ink">{article.category}</span>
-                </p>
+                <p className="font-mono text-[12px] text-ink md:col-span-4">{article.category}</p>
                 <div className="md:col-span-8">
                   <h3 className="text-lg text-ink">
                     <Link href={`/insights/${article.slug}`}>{article.title}</Link>

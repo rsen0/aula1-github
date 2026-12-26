@@ -45,7 +45,7 @@ export function ConsoleStudy() {
             <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
             <span className="text-sm font-medium text-ink">Monitoring workspace</span>
           </div>
-          <span className="font-mono text-[11px] tracking-[0.12em] text-muted uppercase">Design study</span>
+          <span className="font-mono text-[11px] tracking-[0.12em] text-muted uppercase">Interactive example</span>
         </div>
         <div className="grid lg:grid-cols-[15rem_1fr_16rem]">
           <ul className="border-b border-line lg:border-r lg:border-b-0">
@@ -95,7 +95,7 @@ export function ConsoleStudy() {
         </div>
       </div>
       <figcaption className="mt-4 text-[13px] text-muted">
-        Interface direction for the monitoring workspace. Sample records only. Not a connected system.
+        Select a protocol and a signal to explore sample monitoring records.
       </figcaption>
     </figure>
   );

@@ -1,5 +1,6 @@
+import Link from "next/link";
 import type { Metadata } from "next";
-import { Container, LegalNotice } from "@/components/ui/primitives";
+import { Container } from "@/components/ui/primitives";
 import { site } from "@/lib/site";
 import { createMetadata } from "@/lib/seo";
 
@@ -14,11 +15,9 @@ export const ensureStatic = "navigation";
 export default function PrivacyPage() {
   return (
     <Container className="py-14 md:py-20">
-      <p className="eyebrow">Legal · Draft</p>
+      <p className="eyebrow">Legal</p>
       <h1 className="h-page mt-4">Privacy Policy</h1>
-      <p className="mt-4 font-mono text-[12px] text-muted">Working draft · December 2026</p>
       <div className="mt-6 max-w-[72ch]">
-        <LegalNotice />
         <div className="prose-article mt-8">
           <p>
             This policy describes how {site.name} processes personal information
@@ -28,9 +27,9 @@ export default function PrivacyPage() {
 
           <h2>Who is responsible</h2>
           <p>
-            The controller is {site.name}. A registered legal name, company number, and postal address are
-            not printed here because they have not been confirmed for publication. Until they are, the contact path is the
-            form on the contact page. {site.email ? `You can also write to ${site.email}.` : "A public email address will be added to the site configuration when one is verified."}
+            {site.name} is responsible for the personal information collected through this website.
+            For privacy questions or requests, use our <Link href="/contact">contact form</Link>.
+            {site.email && ` You can also write to ${site.email}.`}
           </p>
 
           <h2>What we collect</h2>
@@ -86,20 +85,17 @@ export default function PrivacyPage() {
 
           <h2>Processors</h2>
           <p>
-            The website is built to run on Vercel, which hosts the application and may process connection logs. Form records
-            and CV files are stored with Supabase. We recommend a European Union region for that project. These providers act on our instructions for the purposes above. A data-processing agreement should be
-            in place with each of them before production collection begins. This draft does not claim that those agreements
-            have already been executed.
+            Vercel hosts this website and may process connection logs. We use Supabase to store form submissions
+            and uploaded CVs.
           </p>
           <p>
-            If a provider stores data outside the country where you live, we rely on the transfer tools
-            required by the FADP or the GDPR, such as contractual clauses, once those arrangements are actually in place.
-            Counsel should confirm the transfer basis before this policy is treated as final.
+            These providers may process information outside your country. For details about processing locations
+            and transfer safeguards, please <Link href="/contact">contact us</Link>.
           </p>
 
           <h2>How long we keep it</h2>
           <p>
-            The working retention periods, subject to legal review, are: contact and partnership inquiries for up to 24
+            We aim to keep contact and partnership inquiries for up to 24
             months after the last meaningful exchange, career applications for up to 12 months, and Insights subscriptions
             until you ask us to remove the address, unless a legal duty requires a longer period. If a collaboration or
             employment discussion becomes a contract, later retention follows that relationship and is outside this website
@@ -127,7 +123,7 @@ export default function PrivacyPage() {
 
           <h2>Changes</h2>
           <p>
-            If this policy changes in a material way, the updated text will be published on this page with a new date.
+            If this policy changes in a material way, the updated text will be published on this page.
             Where the law requires fresh consent, we will ask for it.
           </p>
         </div>

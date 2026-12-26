@@ -29,7 +29,7 @@ export default function ContactPage() {
         path="/contact"
         eyebrow={`Contact · ${site.location}`}
         title="Write with the system you operate."
-        lede="OrionTrustLabs reads inquiries directly. Tell us who you are and what you want to talk about. There is no published office address and no claim of a response time."
+        lede="Tell us about your project, the networks you work with, and what you need to monitor. Our team reads each inquiry directly."
       />
       <Container className="grid gap-12 py-16 lg:grid-cols-12">
         <div className="lg:col-span-5">
@@ -51,9 +51,7 @@ export default function ContactPage() {
                   {site.email}
                 </a>
               </p>
-            ) : (
-              <p className="mt-3 text-muted">A public email address will be listed here once it is confirmed. Use the form until then.</p>
-            )}
+            ) : null}
             {site.linkedin ? (
               <p className="mt-2">
                 <a className="text-accent-deep" href={site.linkedin} rel="noreferrer">

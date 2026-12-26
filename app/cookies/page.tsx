@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Container, LegalNotice } from "@/components/ui/primitives";
+import { Container } from "@/components/ui/primitives";
 import { createMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createMetadata({
@@ -14,11 +14,9 @@ export const ensureStatic = "navigation";
 export default function CookiesPage() {
   return (
     <Container className="py-14 md:py-20">
-      <p className="eyebrow">Legal · Draft</p>
+      <p className="eyebrow">Legal</p>
       <h1 className="h-page mt-4">Cookie Policy</h1>
-      <p className="mt-4 font-mono text-[12px] text-muted">Working draft · December 2026</p>
       <div className="mt-6 max-w-[72ch]">
-        <LegalNotice />
         <div className="prose-article mt-8">
           <p>
             This website does not set analytics, advertising, or other non-essential cookies. There is no cookie banner,

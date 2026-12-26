@@ -258,7 +258,7 @@ export default function PlatformPage() {
       <ClosingBand
         eyebrow="Platform inquiry"
         title="Talk through a protocol surface."
-        text="If you operate contracts that already need this kind of record, the useful next step is a technical conversation about the surface, not a product demo of a console that does not exist yet."
+        text="Tell us which contracts you operate, which changes matter to your team, and how you want to receive alerts."
         href="/contact"
         action="Get in Touch"
       />

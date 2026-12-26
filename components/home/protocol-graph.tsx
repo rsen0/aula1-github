@@ -117,7 +117,7 @@ export function ProtocolGraph() {
         <p className="border-t border-line px-4 py-3 text-sm leading-6 text-body">{selected.detail}</p>
       </div>
       <figcaption className="mt-3 text-[13px] leading-5 text-muted">
-        Design study of the intended observation path. Nodes are roles in the pipeline, not a deployed network.
+        Each node represents a step in the proposed monitoring process.
       </figcaption>
     </figure>
   );

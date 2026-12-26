@@ -7,7 +7,7 @@ import remarkGfm from "remark-gfm";
 import { mdxComponents } from "@/components/insights/mdx";
 import { Container } from "@/components/ui/primitives";
 import { rehypeHeadingIds } from "@/lib/heading-ids";
-import { formatDate, getArticle, getArticles } from "@/lib/insights";
+import { getArticle, getArticles } from "@/lib/insights";
 import { site } from "@/lib/site";
 
 export async function generateStaticParams() {
@@ -85,7 +85,7 @@ async function ArticleView({ params }: { params: Promise<{ slug: string }> }) {
       </h1>
       <p className="lede mt-5">{article.description}</p>
       <p className="mt-5 font-mono text-[12px] text-muted">
-        {article.author} · {formatDate(article.published)} · {article.readingMinutes} min read
+        {article.author} · {article.readingMinutes} min read
       </p>
 
       <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_200px]">

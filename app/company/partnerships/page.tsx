@@ -30,7 +30,7 @@ export default function PartnershipsPage() {
         path="/company/partnerships"
         eyebrow="Company · Partnerships"
         title="Looking for engineering collaborations that can last."
-        lede="OrionTrustLabs is a technology company. The partnerships we want are with people who build, operate, or secure blockchain systems and who are willing to work on the monitoring problem in detail. This is not a logo program, a reseller list, or a request for endorsements."
+        lede="We welcome partners who build, operate, or secure blockchain systems. Bring a monitoring challenge we can investigate together."
       />
 
       <Container className="py-16">
