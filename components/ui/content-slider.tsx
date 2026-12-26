@@ -56,7 +56,7 @@ export function ContentSlider({
         id={tablistId}
         role="tablist"
         aria-label={label}
-        className="mt-5 flex gap-2 overflow-x-auto pb-1"
+        className="mt-4 -mx-1 flex gap-2 overflow-x-auto p-1"
       >
         {slides.map((item, itemIndex) => {
           const selected = itemIndex === index;

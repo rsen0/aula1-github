@@ -116,15 +116,9 @@ select {
 button[aria-pressed],
 [role="tab"] {
   transition:
-    transform 0.28s var(--ease-out),
     border-color 0.28s var(--ease-out),
     background-color 0.28s var(--ease-out),
     color 0.28s var(--ease-out);
-}
-
-button[aria-pressed]:hover,
-[role="tab"]:hover {
-  transform: translateY(-1px);
 }
 
 .nav-link {
