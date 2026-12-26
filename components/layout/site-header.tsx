@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { Mark } from "@/components/brand/logo";
 import { mainNav, type NavItem } from "@/lib/navigation";
@@ -89,7 +88,6 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [openPath, setOpenPath] = useState<string | null>(null);
   const [section, setSection] = useState<string | null>(null);
-  const reduce = useReducedMotion();
   const menuId = useId();
   const open = openPath === pathname;
 
@@ -141,65 +139,59 @@ export function SiteHeader() {
         </div>
         <div className="h-px bg-line-strong" aria-hidden="true" />
 
-        <AnimatePresence>
-          {open ? (
-            <motion.div
-              id={menuId}
-              initial={reduce ? false : { height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={reduce ? undefined : { height: 0, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="overflow-hidden border-t border-white/10 bg-[#071018] nav:hidden"
-            >
-              <nav aria-label="Mobile" className="max-h-[calc(100vh-6.5rem)] overflow-y-auto px-5 py-4 sm:px-8">
-                <ul className="divide-y divide-white/10">
-                  {mainNav.map((item) => (
-                    <li key={item.label} className="py-1">
-                      {item.children ? (
-                        <div>
-                          <button
-                            type="button"
-                            className="flex w-full items-center justify-between py-3 text-left text-[15px] text-white"
-                            aria-expanded={section === item.label}
-                            onClick={() => setSection((value) => (value === item.label ? null : item.label))}
-                          >
-                            {item.label}
-                            <ChevronDown
-                              className={`h-4 w-4 transition-transform ${section === item.label ? "rotate-180" : ""}`}
-                              aria-hidden="true"
-                            />
-                          </button>
-                          {section === item.label ? (
-                            <ul className="pb-3">
-                              {item.children.map((child) => (
-                                <li key={child.href}>
-                                  <Link href={child.href} className="block py-2 text-sm text-white/70">
-                                    {child.label}
-                                  </Link>
-                                </li>
-                              ))}
-                            </ul>
-                          ) : null}
-                        </div>
-                      ) : (
-                        <Link
-                          href={item.href}
-                          aria-current={active(pathname, item.href) ? "page" : undefined}
-                          className="block py-3 text-[15px] text-white"
+        {open ? (
+          <div
+            id={menuId}
+            className="motion-safe:animate-[otl-rise_0.2s_ease-out] overflow-hidden border-t border-white/10 bg-[#071018] nav:hidden"
+          >
+            <nav aria-label="Mobile" className="max-h-[calc(100vh-6.5rem)] overflow-y-auto px-5 py-4 sm:px-8">
+              <ul className="divide-y divide-white/10">
+                {mainNav.map((item) => (
+                  <li key={item.label} className="py-1">
+                    {item.children ? (
+                      <div>
+                        <button
+                          type="button"
+                          className="flex w-full items-center justify-between py-3 text-left text-[15px] text-white"
+                          aria-expanded={section === item.label}
+                          onClick={() => setSection((value) => (value === item.label ? null : item.label))}
                         >
                           {item.label}
-                        </Link>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-                <Link href="/contact" className="otl-btn otl-btn-inverse mt-4 inline-flex px-4 py-2.5 text-[13px]">
-                  Get in Touch
-                </Link>
-              </nav>
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
+                          <ChevronDown
+                            className={`h-4 w-4 transition-transform ${section === item.label ? "rotate-180" : ""}`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                        {section === item.label ? (
+                          <ul className="pb-3">
+                            {item.children.map((child) => (
+                              <li key={child.href}>
+                                <Link href={child.href} className="block py-2 text-sm text-white/70">
+                                  {child.label}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : null}
+                      </div>
+                    ) : (
+                      <Link
+                        href={item.href}
+                        aria-current={active(pathname, item.href) ? "page" : undefined}
+                        className="block py-3 text-[15px] text-white"
+                      >
+                        {item.label}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <Link href="/contact" className="otl-btn otl-btn-inverse mt-4 inline-flex px-4 py-2.5 text-[13px]">
+                Get in Touch
+              </Link>
+            </nav>
+          </div>
+        ) : null}
       </header>
     </div>
   );

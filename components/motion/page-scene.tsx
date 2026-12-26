@@ -285,38 +285,21 @@ export function PageScene({ className = "" }: { className?: string }) {
     if (!ctx) return;
     const drawScene = scenes[key as keyof typeof scenes];
 
-    const still = window.matchMedia("(max-width: 767px), (prefers-reduced-motion: reduce)");
-    let width = 0;
-    let height = 0;
-    let raf = 0;
-    let last = 0;
-    const draw = (time: number) => {
-      raf = requestAnimationFrame(draw);
-      if (document.hidden || time - last < 48) return;
-      last = time;
-      ctx.clearRect(0, 0, width, height);
-      drawScene(ctx, time, width, height);
-    };
     const resize = () => {
-      cancelAnimationFrame(raf);
-      ({ width, height } = canvas.getBoundingClientRect());
+      const { width, height } = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.max(1, width * dpr);
       canvas.height = Math.max(1, height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawScene(ctx, still.matches ? 0 : performance.now(), width, height);
-      if (!still.matches) raf = requestAnimationFrame(draw);
+      drawScene(ctx, 0, width, height);
     };
-    still.addEventListener("change", resize);
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
 
     return () => {
-      still.removeEventListener("change", resize);
-      cancelAnimationFrame(raf);
       observer.disconnect();
     };
   }, [key]);
 
-  return <canvas ref={ref} className={className} aria-hidden="true" />;
+  return <canvas key={key} ref={ref} className={className} aria-hidden="true" />;
 }

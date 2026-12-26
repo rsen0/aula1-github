@@ -622,7 +622,7 @@ main .surface {
   left: 0;
   height: 2px;
   background: linear-gradient(90deg, transparent, #2a5674, transparent);
-  animation: otl-scan 3.6s ease-in-out infinite;
+  animation: otl-scan 3.6s ease-in-out both;
 }
 
 @keyframes otl-scan {
