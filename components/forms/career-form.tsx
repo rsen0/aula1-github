@@ -174,9 +174,6 @@ export function CareerForm({
       <Field label="Additional information" name="additional_information" error={errors.additional_information} hint="Optional.">
         {(props) => <TextArea {...props} />}
       </Field>
-      <p className="text-sm text-muted">
-        We save the operating system name your browser reports with your application for troubleshooting.
-      </p>
       <Consent error={errors.privacy_consent} />
       <SubmitButton pending={status === "submitting"} label="Submit expression of interest" />
     </form>
