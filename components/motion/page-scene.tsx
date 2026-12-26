@@ -280,34 +280,39 @@ export function PageScene({ className = "" }: { className?: string }) {
 
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas) return;
+    if (!canvas || key === "still") return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const drawScene = scenes[key as keyof typeof scenes];
 
-    const resize = () => {
-      const { width, height } = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, width * dpr);
-      canvas.height = Math.max(1, height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-    const observer = new ResizeObserver(resize);
-    observer.observe(canvas);
-
+    const still = window.matchMedia("(max-width: 767px), (prefers-reduced-motion: reduce)");
+    let width = 0;
+    let height = 0;
     let raf = 0;
     let last = 0;
     const draw = (time: number) => {
       raf = requestAnimationFrame(draw);
-      if (document.hidden || time - last < 32) return;
+      if (document.hidden || time - last < 48) return;
       last = time;
-      const { width, height } = canvas.getBoundingClientRect();
       ctx.clearRect(0, 0, width, height);
       drawScene(ctx, time, width, height);
     };
-    raf = requestAnimationFrame(draw);
+    const resize = () => {
+      cancelAnimationFrame(raf);
+      ({ width, height } = canvas.getBoundingClientRect());
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.max(1, width * dpr);
+      canvas.height = Math.max(1, height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawScene(ctx, still.matches ? 0 : performance.now(), width, height);
+      if (!still.matches) raf = requestAnimationFrame(draw);
+    };
+    still.addEventListener("change", resize);
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+
     return () => {
+      still.removeEventListener("change", resize);
       cancelAnimationFrame(raf);
       observer.disconnect();
     };

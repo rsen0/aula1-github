@@ -505,7 +505,6 @@ body {
     radial-gradient(920px 540px at 86% -8%, rgba(72, 118, 148, 0.34), transparent 62%),
     radial-gradient(680px 420px at -4% 108%, rgba(140, 104, 62, 0.16), transparent 58%);
   background-size: 56px 56px, 56px 56px, auto, auto;
-  animation: otl-grid 28s linear infinite;
 }
 
 .page-intro-grid {
