@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
-import { SubscribeForm } from "@/components/forms/subscribe-form";
 import { mdxComponents } from "@/components/insights/mdx";
 import { Container } from "@/components/ui/primitives";
 import { rehypeHeadingIds } from "@/lib/heading-ids";
@@ -133,17 +132,6 @@ async function ArticleView({ params }: { params: Promise<{ slug: string }> }) {
               </ul>
             </aside>
           ) : null}
-
-          <aside className="mt-14 max-w-[68ch] border-t border-line pt-8">
-            <p className="font-mono text-[10px] tracking-[0.16em] text-muted uppercase">Subscribe</p>
-            <h2 className="mt-3 text-xl text-ink">Receive the next note.</h2>
-            <p className="mt-3 text-sm leading-6 text-body">
-              Insights updates only. No promotional mail.
-            </p>
-            <div className="mt-6">
-              <SubscribeForm source="article" />
-            </div>
-          </aside>
         </div>
 
         <nav aria-label="Contents" className="hidden lg:block">

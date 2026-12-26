@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SubscribeForm } from "@/components/forms/subscribe-form";
 import { Container, PageIntro } from "@/components/ui/primitives";
 import { formatDate, getArticles, insightCategories } from "@/lib/insights";
 import { createMetadata } from "@/lib/seo";
@@ -78,23 +77,6 @@ export default async function InsightsPage() {
           </ul>
         </div>
       </Container>
-      <section className="border-t border-line">
-        <Container className="grid gap-8 py-14 md:grid-cols-12 md:py-16">
-          <div className="md:col-span-5">
-            <p className="eyebrow">Subscribe</p>
-            <h2 className="mt-3 text-[1.6rem] leading-snug font-medium tracking-[-0.02em] text-ink">
-              Get the next engineering note.
-            </h2>
-            <p className="mt-4 max-w-[42ch] text-sm leading-6 text-body">
-              Leave an email to be notified when a new Insights note is published. We do not send promotional mail, and
-              we do not sell the list.
-            </p>
-          </div>
-          <div className="md:col-span-6 md:col-start-7">
-            <SubscribeForm source="insights" />
-          </div>
-        </Container>
-      </section>
     </>
   );
 }
