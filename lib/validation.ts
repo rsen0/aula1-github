@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { collaborationAreas, inquiryCategories, interestAreas } from "@/lib/site";
+import { collaborationAreas, inquiryCategories } from "@/lib/site";
 
 const emptyToNull = (value: string) => (value.length ? value : null);
 
@@ -76,7 +76,7 @@ export const careerSchema = z.object({
   email: z.string().trim().min(1, "Enter your email.").max(200).email("Enter a valid email address."),
   phone: optionalPhone,
   country: requiredText("country", 80),
-  position_interest: z.enum(interestAreas, "Select a position of interest."),
+  position_interest: z.string().trim().min(1, "Select a position of interest.").max(120),
   linkedin_url: optionalUrl,
   github_url: optionalUrl,
   years_experience: z

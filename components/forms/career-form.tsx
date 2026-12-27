@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { interestAreas } from "@/lib/site";
 import { validateCv } from "@/lib/files";
 import { careerFromForm } from "@/lib/validation";
 import { Consent, Field, FormBanner, Honeypot, SelectInput, SubmitButton, TextArea, TextInput } from "@/components/forms/fields";
@@ -9,10 +8,12 @@ import { Consent, Field, FormBanner, Honeypot, SelectInput, SubmitButton, TextAr
 type Status = "idle" | "submitting" | "success" | "error";
 
 export function CareerForm({
+  positions,
   position,
   onPositionChange,
   session,
 }: {
+  positions: string[];
   position: string;
   onPositionChange: (value: string) => void;
   session: number;
@@ -131,7 +132,7 @@ export function CareerForm({
         {(props) => (
           <SelectInput
             {...props}
-            options={interestAreas}
+            options={positions}
             placeholder="Select an area"
             value={position}
             onValueChange={onPositionChange}

@@ -4,14 +4,15 @@ import { Fragment, useState } from "react";
 import { RoleFigure } from "@/components/careers/role-figure";
 import { CareerForm } from "@/components/forms/career-form";
 import { Container } from "@/components/ui/primitives";
-import { careerRoles } from "@/lib/careers";
-import { engineeringAreas } from "@/lib/site";
+import type { ManagedRole } from "@/lib/careers";
 
-export function CareersBoard() {
+export function CareersBoard({ careerRoles }: { careerRoles: readonly ManagedRole[] }) {
   const [index, setIndex] = useState(0);
   const [position, setPosition] = useState("");
   const [session, setSession] = useState(0);
-  const role = careerRoles[index];
+  if (!careerRoles.length) return <Container className="py-14">No roles are currently available.</Container>;
+  const role = careerRoles[index] ?? careerRoles[0];
+  const firstBusiness = careerRoles.findIndex(item => item.category === "non-technical");
 
   function choose(next: number) {
     setIndex(next);
@@ -48,8 +49,8 @@ export function CareersBoard() {
         <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {careerRoles.map((item, itemIndex) => {
             const active = itemIndex === index;
-            const heading = itemIndex === 0 ? "Engineering roles"
-              : itemIndex === engineeringAreas.length ? "Non-technical roles" : null;
+            const heading = itemIndex === firstBusiness ? "Non-technical roles"
+              : itemIndex === 0 ? "Technical roles" : null;
             return (
               <Fragment key={item.title}>
                 {heading && <h3 className="col-span-full mt-3 text-xl text-ink">{heading}</h3>}
@@ -76,9 +77,10 @@ export function CareersBoard() {
             <p className="font-mono text-[11px] tracking-[0.14em] text-signal uppercase">Area of interest</p>
             <h3 className="mt-2 text-[1.7rem] leading-tight text-ink">{role.title}</h3>
             <p className="mt-3 text-[16px] leading-7 text-body">{role.summary}</p>
+            <p className="mt-3 whitespace-pre-line leading-7 text-body">{role.work}</p>
             <ol className="mt-5 border-t border-line">
               {role.focus.map((item, itemIndex) => (
-                <li key={item} className="grid grid-cols-[2.2rem_1fr] gap-3 border-b border-line py-3">
+                <li key={itemIndex} className="grid grid-cols-[2.2rem_1fr] gap-3 border-b border-line py-3">
                   <span className="font-mono text-[12px] text-muted">{String(itemIndex + 1).padStart(2, "0")}</span>
                   <span className="text-[15px] leading-6 text-ink">{item}</span>
                 </li>
@@ -116,7 +118,7 @@ export function CareersBoard() {
             </p>
           </div>
           <div className="lg:col-span-8">
-            <CareerForm position={position} onPositionChange={onPositionChange} session={session} />
+            <CareerForm positions={careerRoles.map(item => item.title)} position={position} onPositionChange={onPositionChange} session={session} />
           </div>
         </Container>
       </section>

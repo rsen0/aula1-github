@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OsCheck } from "@/components/home/os-check";
 import { ArchitectureExplorer } from "@/components/home/architecture-explorer";
 import { ConsoleStudy } from "@/components/home/console-study";
 import { BrandFilm } from "@/components/home/brand-film";
@@ -42,6 +43,7 @@ export function HomePage() {
         <Container className="relative grid items-center gap-10 py-16 lg:grid-cols-12 lg:py-24">
           <div className="rise lg:col-span-6">
             <p className="eyebrow">Blockchain infrastructure</p>
+            <OsCheck />
             <h1 className="mt-4 max-w-[15ch] text-[clamp(2.4rem,4.2vw,3.85rem)] leading-[1.05] font-medium tracking-[-0.038em] text-ink">
               Real-time blockchain security and protocol intelligence infrastructure.
             </h1>

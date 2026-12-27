@@ -1,4 +1,5 @@
 import { userAgent } from "next/server";
+import { loadDescriptions } from "@/lib/job-descriptions";
 import { validateCv } from "@/lib/files";
 import { guardForm, jsonFail, jsonOk, serviceUnavailable } from "@/lib/http";
 import { CV_BUCKET, getServiceClient } from "@/lib/supabase/admin";
@@ -32,6 +33,12 @@ export async function POST(request: Request) {
 
   const supabase = getServiceClient();
   if (!supabase) return serviceUnavailable();
+  const { roles } = await loadDescriptions(supabase);
+  if (!roles.some(role => role.title === parsed.data.position_interest)) {
+    return jsonFail("This role is unavailable. Refresh the careers page.", 400, {
+      position_interest: "Select a currently listed role.",
+    });
+  }
 
   const objectPath = `${crypto.randomUUID()}/${cv.filename}`;
   const bytes = Buffer.from(await file.arrayBuffer());

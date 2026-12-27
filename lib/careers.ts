@@ -13,6 +13,12 @@ export type CareerRole = {
   figure: CareerFigure;
 };
 
+export type ManagedRole = Omit<CareerRole, "title"> & {
+  title: string;
+  category: "technical" | "non-technical";
+  is_visible: boolean;
+};
+
 export const careerRoles: readonly CareerRole[] = [
   {
     title: "Senior Blockchain Engineer",

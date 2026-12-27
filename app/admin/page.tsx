@@ -1,0 +1,173 @@
+﻿import { JobEditor } from "./job-editor";
+import { input, button } from "./styles";
+import { BriefcaseBusiness, Mail, Handshake, Users, FileText, ChevronDown, Inbox } from "lucide-react";
+import { Suspense } from "react";
+import { adminDatabase, adminIds } from "./session";
+import { login, logout, updateStatus } from "./actions";
+import { loadDescriptions } from "@/lib/job-descriptions";
+import { statuses } from "./statuses";
+import { RecordList } from "./record-list";
+
+export const metadata = { title: "Site administration", robots: { index: false, follow: false } };
+
+const tables = [
+  { title: "Applications", name: "job_applications", email: "email", category: "position_interest" },
+  { title: "Messages", name: "contact_messages", email: "work_email", category: "inquiry_category" },
+  { title: "Partnerships", name: "partnership_inquiries", email: "work_email", category: "collaboration_area" },
+  { title: "Subscribers", name: "newsletter_subscribers", email: "email", category: "source" },
+] as const;
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default function Page(props: Props) {
+  return (
+    <section className="mx-auto max-w-6xl px-5 py-8 text-sm text-body">
+      <Suspense fallback={<p>Checking access…</p>}><Dashboard {...props} /></Suspense>
+    </section>
+  );
+}
+
+async function Dashboard({ searchParams }: Props) {
+  const params = await searchParams;
+  const db = await adminDatabase();
+  if (!db) return (
+    <form action={login} className="mx-auto grid max-w-sm gap-5 rounded-2xl border border-line bg-paper p-7">
+      <h1 className="text-2xl text-ink">OrionTrustLabs admin</h1>
+      {!adminIds().length ? <p>Admin access has not been configured.</p> : <>
+        <label className="grid gap-2">Email<input className={input} name="email" type="email" autoComplete="username" required /></label>
+        <label className="grid gap-2">Password<input className={input} name="password" type="password" autoComplete="current-password" required /></label>
+        {params.failed && <p role="alert">Sign-in failed. Check your credentials and admin access.</p>}
+        <button className={button}>Sign in</button>
+      </>}
+    </form>
+  );
+
+  const table = tables.find(t => t.name === params.table) ?? tables[0];
+  const jobs = params.table === "jobs";
+  const icons = [BriefcaseBusiness, Mail, Handshake, Users, FileText];
+  const totals = await Promise.all(tables.map(t => db.from(t.name).select("id", { count: "exact", head: true })));
+  const navigation = <>
+    <div className="flex items-center justify-between gap-3">
+      <div>
+        <p className="text-xs font-medium tracking-widest text-accent uppercase">OrionTrustLabs · Admin</p>
+        <h1 className="mt-2 text-3xl font-medium text-ink">{jobs ? "Job descriptions" : table.title}</h1>
+      </div>
+      <form action={logout}><button className="min-h-11 cursor-pointer rounded-lg border border-line-strong px-4 whitespace-nowrap hover:bg-sand">Sign out</button></form>
+    </div>
+    <nav aria-label="Admin sections" className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2 lg:grid-cols-5">
+      {[...tables, {title:"Job descriptions", name:"jobs"}].map((item, index) => {
+        const Icon = icons[index];
+        return <a key={item.name} href={"/admin?table=" + item.name}
+          aria-current={item.name === (jobs ? "jobs" : table.name) ? "page" : undefined}
+          className="flex items-center gap-2 rounded-xl border border-line bg-paper p-3 min-[380px]:last:col-span-2 hover:border-accent aria-current:border-accent aria-current:bg-sand-2 aria-current:text-ink lg:last:col-span-1">
+          <Icon aria-hidden size={17} className="shrink-0 text-accent" />
+          {item.title}
+          {totals[index] && <span className="ml-auto rounded-md bg-navy px-2 py-1 text-xs tabular-nums">{totals[index].count ?? "—"}</span>}
+        </a>;
+      })}
+    </nav>
+  </>;
+
+  if (jobs) {
+    const { roles, available } = await loadDescriptions(db, true);
+    const search = typeof params.role === "string" ? params.role.trim() : "";
+    const matches = roles.filter(role => role.title.toLowerCase().includes(search.toLowerCase()));
+    return <div className="grid min-w-0 gap-5">
+      {navigation}
+      <form action="/admin" className="flex flex-wrap items-center gap-2">
+        <input type="hidden" name="table" value="jobs" />
+        <input type="search" aria-label="Find a role" className={input + " min-w-0 max-w-xs flex-1"} name="role" placeholder="Find a role" defaultValue={search} />
+        <button className={button}>Search</button>
+        {search && <a className="text-accent" href="/admin?table=jobs">Clear</a>}
+        <a href="/careers" target="_blank" rel="noopener" className="ml-auto text-accent underline">View careers ↗</a>
+      </form>
+      {available ? <JobEditor available /> : <p role="alert" className="rounded-lg bg-sand p-4 text-signal">Read-only preview. Check Supabase and apply 0008_manage_roles.sql to enable editing.</p>}
+      <p>{matches.length} of {roles.length} roles. {roles.filter(role => role.is_visible).length} visible on Careers.</p>
+      <RecordList table="job_descriptions" title="Job descriptions" total={available ? roles.length : null}
+        items={available ? matches.map(role => ({ id: role.title, label: role.title })) : []}>
+        {matches.map(role => <JobEditor key={role.title} role={role} available={available} />)}
+      </RecordList>
+    </div>;
+  }
+  const page = Math.min(100000, Math.max(1, Math.floor(Number(params.page)) || 1));
+  const q = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
+  const size = 20;
+  const status = table === tables[0] && typeof params.status === "string" && statuses.includes(params.status) ? params.status : "";
+  const offset = (page - 1) * size;
+  const query = db.from(table.name).select("*", { count: "exact" })
+    .order("created_at", { ascending: false }).order("id").range(offset, offset + size - 1);
+  if (q) query.ilike(table.email, "%" + q.replace(/[\\%_]/g, "\\$&") + "%");
+  if (status) query.eq("review_status", status);
+  const { data, count, error } = await query;
+  const href = (n: number, filter = status, search = q) => "/admin?" + new URLSearchParams({ table: table.name, q: search, status: filter, page: String(n) });
+  return (
+    <div className="grid min-w-0 gap-6">
+      {navigation}
+      {table === tables[0] && <nav aria-label="Filter by review status" className="flex flex-wrap gap-2">
+        {["", ...statuses].map(value => <a key={value} href={href(1, value)}
+          aria-current={status === value ? "true" : undefined}
+          className="rounded-full border border-line-strong px-4 py-2 hover:border-accent aria-current:bg-accent aria-current:text-navy">
+          {value || "All statuses"}
+        </a>)}
+      </nav>}
+      <form action="/admin" className="flex flex-wrap items-center gap-2">
+        <input type="hidden" name="table" value={table.name} />
+        <input type="hidden" name="status" value={status} />
+        <input className={input + " min-w-0 max-w-xs flex-1"} type="search" name="q" defaultValue={q} maxLength={100} aria-label="Search by email" placeholder="Search by email" />
+        <button className={button}>Search</button>
+        {q && <a className="px-2 text-accent" href={href(1,status,"")}>Clear</a>}
+      </form>
+      {params.save && <p role="status">{params.save === "ok" ? "Review status saved." : "Could not save status. Refresh and try again."}</p>}
+      {error ? <p role="alert">Could not load {table.title}. Check the Supabase connection and migrations.</p> :
+        <RecordList key={table.name} table={table.name} title={table.title} total={totals[tables.indexOf(table)].count}
+          items={(data ?? []).map(row => ({ id: row.id, label: [row.full_name, row[table.email], row[table.category], row.created_at].filter(Boolean).join(" · ") }))}>
+        {!data?.length ? <div className="rounded-xl border border-dashed border-line-strong p-10 text-center">
+          <Inbox aria-hidden className="mx-auto mb-3 text-accent" />
+          <p className="text-lg text-ink">{q ? "No matching email addresses" : "No records on this page"}</p>
+          <p className="mt-2">{q ? "Try part of an email address or clear the search." : "New submissions appear here, newest first."}</p>
+        </div> :
+          data.map(row => (
+            <details key={row.id} className="group min-w-0">
+              <summary className="grid cursor-pointer list-none grid-cols-[1fr_auto] items-center gap-2 p-4 hover:bg-sand md:grid-cols-[2fr_1.5fr_auto_auto] md:gap-5">
+                <span className="min-w-0 [overflow-wrap:anywhere]"><strong className="block text-base text-ink">{row.full_name}</strong>{row[table.email]}</span>
+                <span className="col-start-1 md:col-auto">{row[table.category]}{row.review_status && <span className="mt-1 block w-fit rounded bg-sand-2 px-2 py-1 text-xs text-signal">{row.review_status}</span>}</span>
+                <span className="col-start-1 text-xs md:col-auto">
+                  {table === tables[0] && <span className="mb-1 block text-sm text-accent">OS: {row.operating_system || "Not recorded"}</span>}
+                  <time className="text-muted" dateTime={row.created_at}>{new Date(row.created_at).toISOString().slice(0,16).replace("T"," ")} UTC</time>
+                </span>
+                <ChevronDown aria-hidden className="col-start-2 row-start-1 text-accent group-open:rotate-180 md:col-auto md:row-auto" size={18} />
+              </summary>
+              <div className="border-t border-line bg-navy/50 p-5">
+                <dl className="grid gap-4 sm:grid-cols-2">
+                  {Object.entries(row).filter(([key,value]) => value != null && !["cv_storage_path","id","created_at","review_status"].includes(key)).map(([key,value]) =>
+                    <div className={String(value).length > 80 ? "sm:col-span-2" : ""} key={key}>
+                      <dt className="mb-1 text-xs text-muted capitalize">{key.replaceAll("_"," ")}</dt>
+                      <dd className="whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">{String(value)}</dd>
+                    </div>)}
+                </dl>
+                <a className="mt-5 inline-block text-accent underline" href={"mailto:" + encodeURIComponent(row[table.email]).replace("%40","@")}>Reply by email</a>
+                    {table === tables[0] && <>
+                      <a className="my-4 block text-accent underline" download href={"/admin/cv/" + row.id}>Download CV</a>
+                      {row.review_status && <form action={updateStatus} className="flex max-w-md flex-wrap items-center gap-2">
+                        <input type="hidden" name="id" value={row.id} />
+                        <input type="hidden" name="page" value={page} />
+                        <input type="hidden" name="q" value={q} />
+                        <input type="hidden" name="filter" value={status} />
+                        <select aria-label="Review status" name="status" defaultValue={row.review_status} className={input + " flex-1"}>
+                          {statuses.map(s => <option key={s}>{s}</option>)}
+                        </select>
+                        <button className={button}>Save status</button>
+                      </form>}
+                    </>}
+              </div>
+            </details>
+          ))}
+        </RecordList>}
+      <div className="flex gap-5">
+        {page > 1 && <a href={href(page-1)} className="text-accent">Previous</a>}
+        <span>Page {page} · {count ?? 0} results</span>
+        {(count ?? 0) > offset + size && <a href={href(page+1)} className="text-accent">Next</a>}
+      </div>
+    </div>
+  );
+}
+
