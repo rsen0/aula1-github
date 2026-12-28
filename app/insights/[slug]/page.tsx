@@ -1,3 +1,4 @@
+import { shareImage } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -28,6 +29,7 @@ export async function generateMetadata({
     description: article.description,
     alternates: { canonical: `/insights/${article.slug}` },
     openGraph: {
+      images: [shareImage],
       title: article.title,
       description: article.description,
       url: `/insights/${article.slug}`,

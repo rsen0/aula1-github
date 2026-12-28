@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
 import { site } from "@/lib/site";
 
+export const shareImage = {
+  url: new URL("/opengraph-image", site.url).href,
+  width: 1200,
+  height: 630,
+  type: "image/png",
+  alt: site.name,
+};
+
 export function createMetadata({
   title,
   description,
@@ -15,6 +23,7 @@ export function createMetadata({
     description,
     alternates: { canonical: path },
     openGraph: {
+      images: [shareImage],
       title,
       description,
       url: path,
@@ -23,6 +32,7 @@ export function createMetadata({
       type: "website",
     },
     twitter: {
+      images: [shareImage],
       card: "summary_large_image",
       title,
       description,

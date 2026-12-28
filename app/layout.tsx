@@ -1,3 +1,4 @@
+import { shareImage } from "@/lib/seo";
 import { Suspense } from "react";
 import { VisitorTracking } from "@/components/layout/visitor-tracking";
 import type { Metadata, Viewport } from "next";
@@ -34,11 +35,13 @@ export const metadata: Metadata = {
   creator: site.name,
   category: "technology",
   openGraph: {
+    images: [shareImage],
     type: "website",
     locale: "en_US",
     siteName: site.name,
   },
   twitter: {
+    images: [shareImage],
     card: "summary_large_image",
   },
   robots: { index: true, follow: true },

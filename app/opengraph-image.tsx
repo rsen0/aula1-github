@@ -1,31 +1,23 @@
-import { ImageResponse } from "next/og";
+﻿import { ImageResponse } from "next/og";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 
-export const alt = "OrionTrustLabs — blockchain security and protocol intelligence infrastructure";
+export const alt = "OrionTrustLabs";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const logo = await readFile(join(process.cwd(), "public/brand/mark.png"));
   return new ImageResponse(
-    (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          background: "#070b10",
-          color: "#e7eef4",
-          padding: "68px",
-        }}
-      >
-        <div style={{ display: "flex", fontSize: 22, letterSpacing: 3 }}>ORIONTRUSTLABS</div>
-        <div style={{ display: "flex", fontSize: 62, lineHeight: 1.12, maxWidth: 920 }}>
-          Real-time blockchain security and protocol intelligence.
-        </div>
-        <div style={{ display: "flex", fontSize: 24, color: "#93a6b4" }}>Infrastructure in development</div>
-      </div>
-    ),
-    { ...size },
+    <div style={{
+      width: "100%", height: "100%", display: "flex",
+      alignItems: "center", justifyContent: "center",
+      backgroundColor: "#070e19",
+      backgroundImage: "radial-gradient(ellipse at center, #142945 0%, #070e19 78%)",
+    }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img alt="" src={`data:image/png;base64,${logo.toString("base64")}`} width={740} height={844} style={{ marginRight: 20 }} />
+    </div>,
+    size,
   );
 }
