@@ -51,7 +51,7 @@ export default function PrivacyPage() {
             <li>
               <strong>Insights subscriptions.</strong> Email address, and the page on which the subscription was submitted.
             </li>
-            <li>We automatically record each public page URL without query parameters or fragments, the visit time, operating system, browser version, device type, language and time zone in Supabase to understand site usage. We do not store IP addresses or visitor identifiers in these records.</li>
+            <li>We automatically record each public page URL without query parameters or fragments, the visit time, operating system, browser version, device type, language and time zone in Supabase to understand site usage. We do not store IP addresses in these records. Administrators may add private notes and profile links to group related visits.</li>
           </ul>
           <p>
             We do not ask for account passwords, private keys, or special-category data. Please do not include them. We do

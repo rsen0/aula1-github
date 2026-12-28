@@ -7,6 +7,7 @@ import { login, logout, updateStatus } from "./actions";
 import { loadDescriptions } from "@/lib/job-descriptions";
 import { statuses } from "./statuses";
 import { RecordDetails } from "./record-details";
+import { ProfileGroup } from "./visitor-note";
 import { RecordList } from "./record-list";
 
 export const metadata = { title: "Site administration", robots: { index: false, follow: false } };
@@ -93,6 +94,29 @@ async function Dashboard({ searchParams }: Props) {
   const page = Math.min(100000, Math.max(1, Math.floor(Number(params.page)) || 1));
   const q = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const visitors = table.name === "visitors";
+  const profiles = visitors && params.view === "profiles";
+  const visitorTabs = visitors && <nav aria-label="Visitor views" className="flex gap-5">
+    <a className="aria-current:text-accent aria-current:underline" aria-current={!profiles ? "page" : undefined} href="/admin?table=visitors">Page views</a>
+    <a className="aria-current:text-accent aria-current:underline" aria-current={profiles ? "page" : undefined} href="/admin?table=visitors&view=profiles">Profiles</a>
+  </nav>;
+  if (profiles) {
+    const offset = (page - 1) * 20;
+    const { data, count, error } = await db.from("visitor_profiles").select("*", { count: "exact" })
+      .order("last_visit", { ascending: false }).order("profile_key").range(offset, offset + 19);
+    const url = "/admin?table=visitors&view=profiles&page=";
+    return <div className="grid min-w-0 gap-4">
+      {navigation}
+      {visitorTabs}
+      <p>Visits grouped by the profile links you saved. Expand a link to see its notes and page views.</p>
+      {error ? <p role="alert">Check Supabase and apply 0011_visitor_notes.sql to enable profiles.</p>
+        : !data.length ? <p>No linked visits yet. Open a page view to save a profile link.</p>
+        : data.map(row => <ProfileGroup key={row.profile_key} profile={row.profile_key} count={row.visit_count} latest={row.last_visit} />)}
+      <nav className="flex gap-4 text-accent">
+        {page > 1 && <a href={url + (page-1)}>Previous</a>}
+        {(count ?? 0) > offset + 20 && <a href={url + (page+1)}>Next</a>}
+      </nav>
+    </div>;
+  }
   const searchLabel = visitors ? "Search by page URL" : "Search by email";
   const systems = ["Windows", "macOS", "Linux", "Android", "iOS", "iPadOS", "ChromeOS", "Windows Phone", "Unknown"];
   const os = visitors && typeof params.os === "string" && systems.includes(params.os) ? params.os : "";
@@ -111,6 +135,8 @@ async function Dashboard({ searchParams }: Props) {
   return (
     <div className="grid min-w-0 gap-6">
       {navigation}
+      {visitorTabs}
+      {visitors && data?.some(row => !("note" in row)) && <p role="alert">Apply 0011_visitor_notes.sql to enable notes and profile links.</p>}
       {visitors && <p>Each record represents one public page view. Returning visitors can appear more than once.</p>}
       {visitors && <>
         {[{ label: "All operating systems", values: systems, active: os, system: true },
@@ -155,7 +181,7 @@ async function Dashboard({ searchParams }: Props) {
         </div> :
           data.map(row => (
             <RecordDetails key={row.id}
-              visit={visitors && typeof row.is_read === "boolean" ? { id: row.id, read: row.is_read } : undefined}
+              visit={visitors && typeof row.is_read === "boolean" ? { id: row.id, read: row.is_read, note: row.note, link: row.profile_url ?? "" } : undefined}
               summary={<>
                 <span className="min-w-0 [overflow-wrap:anywhere]">
                   <strong className="block text-base text-ink">
@@ -163,6 +189,7 @@ async function Dashboard({ searchParams }: Props) {
                   </strong>
                   {visitors && <span className="block text-accent">{row.operating_system} / {row.device}</span>}
                   {row[table.searchField]}
+                  {visitors && (row.note || row.profile_url) && <span className="mt-1 block truncate text-signal">{row.profile_url || row.note}</span>}
                 </span>
                 <span className="col-start-1 md:col-auto">{row[table.category]}{row.review_status && <span className="mt-1 block w-fit rounded bg-sand-2 px-2 py-1 text-xs text-signal">{row.review_status}</span>}</span>
                 <span className="col-start-1 text-xs md:col-auto">
@@ -173,7 +200,7 @@ async function Dashboard({ searchParams }: Props) {
               </>}>
               <div className="border-t border-line bg-navy/50 p-5">
                 <dl className="grid gap-4 sm:grid-cols-2">
-                  {Object.entries(row).filter(([key,value]) => value != null && !["cv_storage_path","id","created_at","review_status","is_read"].includes(key)).map(([key,value]) =>
+                  {Object.entries(row).filter(([key,value]) => value != null && !["cv_storage_path","id","created_at","review_status","is_read","note","profile_url","profile_key"].includes(key)).map(([key,value]) =>
                     <div className={String(value).length > 80 ? "sm:col-span-2" : ""} key={key}>
                       <dt className="mb-1 text-xs text-muted capitalize">{key.replaceAll("_"," ")}</dt>
                       <dd className="whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">{String(value)}</dd>
