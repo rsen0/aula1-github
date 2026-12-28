@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useRef, useState } from "react";
+import { ArrowDown, Check } from "lucide-react";
 import { RoleFigure } from "@/components/careers/role-figure";
 import { CareerForm } from "@/components/forms/career-form";
 import { Container } from "@/components/ui/primitives";
@@ -10,6 +11,8 @@ export function CareersBoard({ careerRoles }: { careerRoles: readonly ManagedRol
   const [index, setIndex] = useState(0);
   const [position, setPosition] = useState("");
   const [session, setSession] = useState(0);
+  const description = useRef<HTMLElement>(null);
+  const selectedButton = useRef<HTMLButtonElement>(null);
   if (!careerRoles.length) return <Container className="py-14">No roles are currently available.</Container>;
   const role = careerRoles[index] ?? careerRoles[0];
   const firstBusiness = careerRoles.findIndex(item => item.category === "non-technical");
@@ -17,12 +20,16 @@ export function CareersBoard({ careerRoles }: { careerRoles: readonly ManagedRol
   function choose(next: number) {
     setIndex(next);
     setPosition(careerRoles[next].title);
+    requestAnimationFrame(() => {
+      description.current?.focus({ preventScroll: true });
+      description.current?.scrollIntoView({ block: "start" });
+    });
   }
 
   function apply(title: string) {
     setPosition(title);
     setSession((current) => current + 1);
-    document.getElementById("application")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("application")?.scrollIntoView({ block: "start" });
   }
 
   function onPositionChange(value: string) {
@@ -34,58 +41,71 @@ export function CareersBoard({ careerRoles }: { careerRoles: readonly ManagedRol
   return (
     <>
       <Container className="py-14">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="max-w-[40rem]">
-            <h2 className="h-section">Choose an area</h2>
-            <p className="mt-3 text-[15.5px] leading-7 text-body">
-              Select a role to explore the work and experience we look for.
-            </p>
-          </div>
-          <p className="font-mono text-[12px] text-muted">
-            {String(index + 1).padStart(2, "0")} / {String(careerRoles.length).padStart(2, "0")}
-          </p>
-        </div>
+        <h2 className="h-section">Explore roles</h2>
+        <p className="mt-3 text-base leading-7 text-body">
+          Select a role to see its responsibilities and recommended experience.
+        </p>
 
-        <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-8 grid gap-3 md:grid-cols-2">
           {careerRoles.map((item, itemIndex) => {
             const active = itemIndex === index;
             const heading = itemIndex === firstBusiness ? "Non-technical roles"
               : itemIndex === 0 ? "Technical roles" : null;
             return (
               <Fragment key={item.title}>
-                {heading && <h3 className="col-span-full mt-3 text-xl text-ink">{heading}</h3>}
+                {heading && (
+                  <h3 className="col-span-full mt-7 mb-1 flex items-center gap-4 text-lg font-medium text-ink first:mt-0">
+                    {heading}
+                    <span className="h-px flex-1 bg-line" aria-hidden />
+                  </h3>
+                )}
               <button
                 type="button"
+                ref={active ? selectedButton : null}
+                aria-controls="role-description"
                 aria-pressed={active}
                 onClick={() => choose(itemIndex)}
-                className={`rounded-xl border px-4 py-3 text-left transition-colors duration-300 ${
-                  active ? "border-accent bg-sand" : "border-line bg-paper hover:border-accent/40"
+                className={`group flex items-start gap-4 rounded-xl border p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:p-5 ${
+                  active ? "border-accent bg-sand-2" : "border-line bg-paper hover:border-accent/60 hover:bg-sand"
                 }`}
               >
-                <span className="font-mono text-[11px] text-muted">{String(itemIndex + 1).padStart(2, "0")}</span>
-                <span className="mt-1 block text-[15px] text-ink">{item.title}</span>
-                <span className="mt-1 block text-[13px] leading-5 text-body">{item.summary}</span>
+                <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                  <span className="block text-base leading-snug font-medium text-ink">{item.title}</span>
+                  <span className="mt-1.5 block text-sm leading-6 text-body">{item.summary}</span>
+                </span>
+                <span aria-hidden className={`grid size-8 shrink-0 place-items-center rounded-full ${
+                  active ? "bg-accent text-navy" : "border border-line-strong text-accent group-hover:border-accent"
+                }`}>
+                  {active ? <Check size={17} /> : <ArrowDown size={16} />}
+                </span>
               </button>
               </Fragment>
             );
           })}
         </div>
 
-        <article key={role.title} className="role-panel mt-6 grid items-stretch gap-6 border border-line bg-paper p-4 sm:p-6 lg:grid-cols-2">
+        <article key={role.title} ref={description} id="role-description" tabIndex={-1}
+          aria-labelledby="role-title" style={{ scrollMarginTop: "calc(var(--header-offset) + 1rem)" }}
+          className="role-panel mt-6 grid items-stretch gap-6 border border-line bg-paper p-4 sm:p-6 lg:grid-cols-2">
           <RoleFigure figure={role.figure} label={role.summary} />
-          <div className="flex flex-col">
-            <p className="font-mono text-[11px] tracking-[0.14em] text-signal uppercase">Area of interest</p>
-            <h3 className="mt-2 text-[1.7rem] leading-tight text-ink">{role.title}</h3>
+          <div className="order-first flex flex-col lg:order-none">
+            <button type="button" className="self-start text-sm text-accent hover:underline"
+              onClick={() => {
+                selectedButton.current?.focus({ preventScroll: true });
+                selectedButton.current?.scrollIntoView({ block: "center" });
+              }}>
+              ↑ Back to roles
+            </button>
+            <h3 id="role-title" className="mt-2 text-[1.7rem] leading-tight text-ink">{role.title}</h3>
             <p className="mt-3 text-[16px] leading-7 text-body">{role.summary}</p>
             <p className="mt-3 whitespace-pre-line leading-7 text-body">{role.work}</p>
-            <ol className="mt-5 border-t border-line">
+            <ul className="mt-5 border-t border-line">
               {role.focus.map((item, itemIndex) => (
-                <li key={itemIndex} className="grid grid-cols-[2.2rem_1fr] gap-3 border-b border-line py-3">
-                  <span className="font-mono text-[12px] text-muted">{String(itemIndex + 1).padStart(2, "0")}</span>
+                <li key={itemIndex} className="border-b border-line py-3">
                   <span className="text-[15px] leading-6 text-ink">{item}</span>
                 </li>
               ))}
-            </ol>
+            </ul>
             <p className="mt-4 text-[14.5px] leading-6 text-body">
               <span className="text-ink">Fits if. </span>
               {role.background}
