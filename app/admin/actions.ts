@@ -68,3 +68,10 @@ export async function updateStatus(form: FormData) {
   redirect("/admin?" + params);
 }
 
+
+export async function setVisitRead(id: string, read: boolean) {
+  const db = await adminDatabase();
+  if (!db || typeof read !== "boolean" || typeof id !== "string" || !/^[a-f0-9-]{36}$/i.test(id)) return false;
+  const { error } = await db.from("visitors").update({ is_read: read }).eq("id", id).select("id").single();
+  return !error;
+}

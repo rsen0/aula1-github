@@ -6,6 +6,7 @@ import { adminDatabase, adminIds } from "./session";
 import { login, logout, updateStatus } from "./actions";
 import { loadDescriptions } from "@/lib/job-descriptions";
 import { statuses } from "./statuses";
+import { RecordDetails } from "./record-details";
 import { RecordList } from "./record-list";
 
 export const metadata = { title: "Site administration", robots: { index: false, follow: false } };
@@ -93,6 +94,9 @@ async function Dashboard({ searchParams }: Props) {
   const q = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const visitors = table.name === "visitors";
   const searchLabel = visitors ? "Search by page URL" : "Search by email";
+  const systems = ["Windows", "macOS", "Linux", "Android", "iOS", "iPadOS", "ChromeOS", "Windows Phone", "Unknown"];
+  const os = visitors && typeof params.os === "string" && systems.includes(params.os) ? params.os : "";
+  const state = visitors && (params.state === "New" || params.state === "Read") ? params.state : "";
   const size = 20;
   const status = table === tables[0] && typeof params.status === "string" && statuses.includes(params.status) ? params.status : "";
   const offset = (page - 1) * size;
@@ -100,12 +104,30 @@ async function Dashboard({ searchParams }: Props) {
     .order("created_at", { ascending: false }).order("id").range(offset, offset + size - 1);
   if (q) query.ilike(table.searchField, "%" + q.replace(/[\\%_]/g, "\\$&") + "%");
   if (status) query.eq("review_status", status);
+  if (os) query.eq("operating_system", os);
+  if (state) query.eq("is_read", state === "Read");
   const { data, count, error } = await query;
-  const href = (n: number, filter = status, search = q) => "/admin?" + new URLSearchParams({ table: table.name, q: search, status: filter, page: String(n) });
+  const href = (n: number, filter = status, search = q, system = os, review: string = state) => "/admin?" + new URLSearchParams({ table: table.name, q: search, status: filter, os: system, state: review, page: String(n) });
   return (
     <div className="grid min-w-0 gap-6">
       {navigation}
       {visitors && <p>Each record represents one public page view. Returning visitors can appear more than once.</p>}
+      {visitors && <>
+        {[{ label: "All operating systems", values: systems, active: os, system: true },
+          { label: "All visits", values: ["New", "Read"], active: state, system: false }].map(group => (
+          <nav key={group.label} aria-label={group.system ? "Operating system" : "Read status"} className="flex flex-wrap gap-2">
+            {["", ...group.values].map(value => (
+              <a key={value} href={group.system ? href(1, status, q, value) : href(1, status, q, os, value)}
+                aria-current={group.active === value ? "true" : undefined}
+                className="rounded-full border border-line-strong px-4 py-2 hover:border-accent aria-current:bg-accent aria-current:text-navy">
+                {value || group.label}
+              </a>
+            ))}
+          </nav>
+        ))}
+        {(data?.some(row => typeof row.is_read !== "boolean") || error?.code === "42703") &&
+          <p role="alert">Apply 0010_visitor_status.sql to enable New and Read status.</p>}
+      </>}
       {table === tables[0] && <nav aria-label="Filter by review status" className="flex flex-wrap gap-2">
         {["", ...statuses].map(value => <a key={value} href={href(1, value)}
           aria-current={status === value ? "true" : undefined}
@@ -115,6 +137,8 @@ async function Dashboard({ searchParams }: Props) {
       </nav>}
       <form action="/admin" className="flex flex-wrap items-center gap-2">
         <input type="hidden" name="table" value={table.name} />
+        <input type="hidden" name="os" value={os} />
+        <input type="hidden" name="state" value={state} />
         <input type="hidden" name="status" value={status} />
         <input className={input + " min-w-0 max-w-xs flex-1"} type="search" name="q" defaultValue={q} maxLength={100} aria-label={searchLabel} placeholder={searchLabel} />
         <button className={button}>Search</button>
@@ -130,19 +154,26 @@ async function Dashboard({ searchParams }: Props) {
           <p className="mt-2">{q ? "Try a shorter search or clear the search." : "New records appear here, newest first."}</p>
         </div> :
           data.map(row => (
-            <details key={row.id} className="group min-w-0">
-              <summary className="grid cursor-pointer list-none grid-cols-[1fr_auto] items-center gap-2 p-4 hover:bg-sand md:grid-cols-[2fr_1.5fr_auto_auto] md:gap-5">
-                <span className="min-w-0 [overflow-wrap:anywhere]"><strong className="block text-base text-ink">{visitors ? [row.operating_system, row.device].join(" / ") : row.full_name}</strong>{row[table.searchField]}</span>
+            <RecordDetails key={row.id}
+              visit={visitors && typeof row.is_read === "boolean" ? { id: row.id, read: row.is_read } : undefined}
+              summary={<>
+                <span className="min-w-0 [overflow-wrap:anywhere]">
+                  <strong className="block text-base text-ink">
+                    {visitors ? <><span className="sr-only">Time zone: </span>{row.time_zone || "Unknown time zone"}</> : row.full_name}
+                  </strong>
+                  {visitors && <span className="block text-accent">{row.operating_system} / {row.device}</span>}
+                  {row[table.searchField]}
+                </span>
                 <span className="col-start-1 md:col-auto">{row[table.category]}{row.review_status && <span className="mt-1 block w-fit rounded bg-sand-2 px-2 py-1 text-xs text-signal">{row.review_status}</span>}</span>
                 <span className="col-start-1 text-xs md:col-auto">
                   {table === tables[0] && <span className="mb-1 block text-sm text-accent">OS: {row.operating_system || "Not recorded"}</span>}
                   <time className="text-muted" dateTime={row.created_at}>{new Date(row.created_at).toISOString().slice(0,16).replace("T"," ")} UTC</time>
                 </span>
                 <ChevronDown aria-hidden className="col-start-2 row-start-1 text-accent group-open:rotate-180 md:col-auto md:row-auto" size={18} />
-              </summary>
+              </>}>
               <div className="border-t border-line bg-navy/50 p-5">
                 <dl className="grid gap-4 sm:grid-cols-2">
-                  {Object.entries(row).filter(([key,value]) => value != null && !["cv_storage_path","id","created_at","review_status"].includes(key)).map(([key,value]) =>
+                  {Object.entries(row).filter(([key,value]) => value != null && !["cv_storage_path","id","created_at","review_status","is_read"].includes(key)).map(([key,value]) =>
                     <div className={String(value).length > 80 ? "sm:col-span-2" : ""} key={key}>
                       <dt className="mb-1 text-xs text-muted capitalize">{key.replaceAll("_"," ")}</dt>
                       <dd className="whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">{String(value)}</dd>
@@ -163,7 +194,7 @@ async function Dashboard({ searchParams }: Props) {
                       </form>}
                     </>}
               </div>
-            </details>
+            </RecordDetails>
           ))}
         </RecordList>}
       <div className="flex gap-5">
