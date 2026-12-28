@@ -33,7 +33,7 @@ export default function PrivacyPage() {
           </p>
 
           <h2>What we collect</h2>
-          <p>We collect only what you submit, plus the minimum technical data needed to receive the submission.</p>
+          <p>We collect form submissions and technical information. Page analytics runs automatically.</p>
           <ul>
             <li>
               <strong>Contact inquiries.</strong> Name, work email, company, job title, company website, inquiry category, and
@@ -51,6 +51,7 @@ export default function PrivacyPage() {
             <li>
               <strong>Insights subscriptions.</strong> Email address, and the page on which the subscription was submitted.
             </li>
+            <li>We automatically record each public page URL without query parameters or fragments, the visit time, operating system, browser version, device type, language and time zone in Supabase to understand site usage. We do not store IP addresses or visitor identifiers in these records.</li>
           </ul>
           <p>
             We do not ask for account passwords, private keys, or special-category data. Please do not include them. We do
@@ -85,7 +86,7 @@ export default function PrivacyPage() {
           <h2>Processors</h2>
           <p>
             Vercel hosts this website and may process connection logs. We use Supabase to store form submissions
-            and uploaded CVs.
+            and uploaded CVs, as well as page analytics.
           </p>
           <p>
             These providers may process information outside your country. For details about processing locations

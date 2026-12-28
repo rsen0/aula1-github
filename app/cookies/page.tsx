@@ -19,8 +19,7 @@ export default function CookiesPage() {
       <div className="mt-6 max-w-[72ch]">
         <div className="prose-article mt-8">
           <p>
-            This website does not set analytics, advertising, or other non-essential cookies. There is no cookie banner,
-            because there is no optional tracking to accept or refuse.
+            Public page views are recorded automatically. Page analytics does not use cookies or browser storage.
           </p>
           <p>
             Forms are submitted to the site itself. They do not drop a tracking cookie. Rate limiting keeps a short-lived
@@ -28,8 +27,7 @@ export default function CookiesPage() {
             connection logs, which are described in the <Link href="/privacy">Privacy Policy</Link>.
           </p>
           <p>
-            If a future version of the site adds a technology that requires consent — for example, analytics — this page
-            will be updated and a consent mechanism will be added before that technology runs.
+            Analytics uses no visitor ID or tracking cookie. A separate sign-in cookie keeps administrators signed in.
           </p>
         </div>
       </div>

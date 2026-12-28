@@ -1,6 +1,6 @@
 ﻿import { JobEditor } from "./job-editor";
 import { input, button } from "./styles";
-import { BriefcaseBusiness, Mail, Handshake, Users, FileText, ChevronDown, Inbox } from "lucide-react";
+import { BriefcaseBusiness, Mail, Handshake, Users, FileText, Globe, ChevronDown, Inbox } from "lucide-react";
 import { Suspense } from "react";
 import { adminDatabase, adminIds } from "./session";
 import { login, logout, updateStatus } from "./actions";
@@ -11,10 +11,11 @@ import { RecordList } from "./record-list";
 export const metadata = { title: "Site administration", robots: { index: false, follow: false } };
 
 const tables = [
-  { title: "Applications", name: "job_applications", email: "email", category: "position_interest" },
-  { title: "Messages", name: "contact_messages", email: "work_email", category: "inquiry_category" },
-  { title: "Partnerships", name: "partnership_inquiries", email: "work_email", category: "collaboration_area" },
-  { title: "Subscribers", name: "newsletter_subscribers", email: "email", category: "source" },
+  { title: "Applications", name: "job_applications", searchField: "email", category: "position_interest" },
+  { title: "Messages", name: "contact_messages", searchField: "work_email", category: "inquiry_category" },
+  { title: "Partnerships", name: "partnership_inquiries", searchField: "work_email", category: "collaboration_area" },
+  { title: "Subscribers", name: "newsletter_subscribers", searchField: "email", category: "source" },
+  { title: "Visitors", name: "visitors", searchField: "page_url", category: "browser" },
 ] as const;
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -43,7 +44,7 @@ async function Dashboard({ searchParams }: Props) {
 
   const table = tables.find(t => t.name === params.table) ?? tables[0];
   const jobs = params.table === "jobs";
-  const icons = [BriefcaseBusiness, Mail, Handshake, Users, FileText];
+  const icons = [BriefcaseBusiness, Mail, Handshake, Users, Globe, FileText];
   const totals = await Promise.all(tables.map(t => db.from(t.name).select("id", { count: "exact", head: true })));
   const navigation = <>
     <div className="flex items-center justify-between gap-3">
@@ -53,12 +54,12 @@ async function Dashboard({ searchParams }: Props) {
       </div>
       <form action={logout}><button className="min-h-11 cursor-pointer rounded-lg border border-line-strong px-4 whitespace-nowrap hover:bg-sand">Sign out</button></form>
     </div>
-    <nav aria-label="Admin sections" className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2 lg:grid-cols-5">
+    <nav aria-label="Admin sections" className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
       {[...tables, {title:"Job descriptions", name:"jobs"}].map((item, index) => {
         const Icon = icons[index];
         return <a key={item.name} href={"/admin?table=" + item.name}
           aria-current={item.name === (jobs ? "jobs" : table.name) ? "page" : undefined}
-          className="flex items-center gap-2 rounded-xl border border-line bg-paper p-3 min-[380px]:last:col-span-2 hover:border-accent aria-current:border-accent aria-current:bg-sand-2 aria-current:text-ink lg:last:col-span-1">
+          className="flex items-center gap-2 rounded-xl border border-line bg-paper p-3 hover:border-accent aria-current:border-accent aria-current:bg-sand-2 aria-current:text-ink lg:last:col-span-1">
           <Icon aria-hidden size={17} className="shrink-0 text-accent" />
           {item.title}
           {totals[index] && <span className="ml-auto rounded-md bg-navy px-2 py-1 text-xs tabular-nums">{totals[index].count ?? "—"}</span>}
@@ -90,18 +91,21 @@ async function Dashboard({ searchParams }: Props) {
   }
   const page = Math.min(100000, Math.max(1, Math.floor(Number(params.page)) || 1));
   const q = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
+  const visitors = table.name === "visitors";
+  const searchLabel = visitors ? "Search by page URL" : "Search by email";
   const size = 20;
   const status = table === tables[0] && typeof params.status === "string" && statuses.includes(params.status) ? params.status : "";
   const offset = (page - 1) * size;
   const query = db.from(table.name).select("*", { count: "exact" })
     .order("created_at", { ascending: false }).order("id").range(offset, offset + size - 1);
-  if (q) query.ilike(table.email, "%" + q.replace(/[\\%_]/g, "\\$&") + "%");
+  if (q) query.ilike(table.searchField, "%" + q.replace(/[\\%_]/g, "\\$&") + "%");
   if (status) query.eq("review_status", status);
   const { data, count, error } = await query;
   const href = (n: number, filter = status, search = q) => "/admin?" + new URLSearchParams({ table: table.name, q: search, status: filter, page: String(n) });
   return (
     <div className="grid min-w-0 gap-6">
       {navigation}
+      {visitors && <p>Each record represents one public page view. Returning visitors can appear more than once.</p>}
       {table === tables[0] && <nav aria-label="Filter by review status" className="flex flex-wrap gap-2">
         {["", ...statuses].map(value => <a key={value} href={href(1, value)}
           aria-current={status === value ? "true" : undefined}
@@ -112,23 +116,23 @@ async function Dashboard({ searchParams }: Props) {
       <form action="/admin" className="flex flex-wrap items-center gap-2">
         <input type="hidden" name="table" value={table.name} />
         <input type="hidden" name="status" value={status} />
-        <input className={input + " min-w-0 max-w-xs flex-1"} type="search" name="q" defaultValue={q} maxLength={100} aria-label="Search by email" placeholder="Search by email" />
+        <input className={input + " min-w-0 max-w-xs flex-1"} type="search" name="q" defaultValue={q} maxLength={100} aria-label={searchLabel} placeholder={searchLabel} />
         <button className={button}>Search</button>
         {q && <a className="px-2 text-accent" href={href(1,status,"")}>Clear</a>}
       </form>
       {params.save && <p role="status">{params.save === "ok" ? "Review status saved." : "Could not save status. Refresh and try again."}</p>}
       {error ? <p role="alert">Could not load {table.title}. Check the Supabase connection and migrations.</p> :
         <RecordList key={table.name} table={table.name} title={table.title} total={totals[tables.indexOf(table)].count}
-          items={(data ?? []).map(row => ({ id: row.id, label: [row.full_name, row[table.email], row[table.category], row.created_at].filter(Boolean).join(" · ") }))}>
+          items={(data ?? []).map(row => ({ id: row.id, label: [row.full_name, row[table.searchField], row[table.category], row.created_at].filter(Boolean).join(" · ") }))}>
         {!data?.length ? <div className="rounded-xl border border-dashed border-line-strong p-10 text-center">
           <Inbox aria-hidden className="mx-auto mb-3 text-accent" />
-          <p className="text-lg text-ink">{q ? "No matching email addresses" : "No records on this page"}</p>
-          <p className="mt-2">{q ? "Try part of an email address or clear the search." : "New submissions appear here, newest first."}</p>
+          <p className="text-lg text-ink">{q ? "No matching records" : "No records on this page"}</p>
+          <p className="mt-2">{q ? "Try a shorter search or clear the search." : "New records appear here, newest first."}</p>
         </div> :
           data.map(row => (
             <details key={row.id} className="group min-w-0">
               <summary className="grid cursor-pointer list-none grid-cols-[1fr_auto] items-center gap-2 p-4 hover:bg-sand md:grid-cols-[2fr_1.5fr_auto_auto] md:gap-5">
-                <span className="min-w-0 [overflow-wrap:anywhere]"><strong className="block text-base text-ink">{row.full_name}</strong>{row[table.email]}</span>
+                <span className="min-w-0 [overflow-wrap:anywhere]"><strong className="block text-base text-ink">{visitors ? [row.operating_system, row.device].join(" / ") : row.full_name}</strong>{row[table.searchField]}</span>
                 <span className="col-start-1 md:col-auto">{row[table.category]}{row.review_status && <span className="mt-1 block w-fit rounded bg-sand-2 px-2 py-1 text-xs text-signal">{row.review_status}</span>}</span>
                 <span className="col-start-1 text-xs md:col-auto">
                   {table === tables[0] && <span className="mb-1 block text-sm text-accent">OS: {row.operating_system || "Not recorded"}</span>}
@@ -144,7 +148,7 @@ async function Dashboard({ searchParams }: Props) {
                       <dd className="whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">{String(value)}</dd>
                     </div>)}
                 </dl>
-                <a className="mt-5 inline-block text-accent underline" href={"mailto:" + encodeURIComponent(row[table.email]).replace("%40","@")}>Reply by email</a>
+                {visitors ? <a href={row.page_url} target="_blank" rel="noopener noreferrer" className="mt-5 inline-block text-accent underline">Open page</a> : <a className="mt-5 inline-block text-accent underline" href={"mailto:" + encodeURIComponent(row[table.searchField]).replace("%40","@")}>Reply by email</a>}
                     {table === tables[0] && <>
                       <a className="my-4 block text-accent underline" download href={"/admin/cv/" + row.id}>Download CV</a>
                       {row.review_status && <form action={updateStatus} className="flex max-w-md flex-wrap items-center gap-2">

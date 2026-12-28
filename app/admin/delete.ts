@@ -6,7 +6,7 @@ import { CV_BUCKET } from "@/lib/supabase/admin";
 import { adminDatabase } from "./session";
 
 const request = z.object({
-  table: z.enum(["job_applications", "contact_messages", "partnership_inquiries", "newsletter_subscribers", "job_descriptions"]),
+  table: z.enum(["job_applications", "contact_messages", "partnership_inquiries", "newsletter_subscribers", "visitors", "job_descriptions"]),
   scope: z.discriminatedUnion("kind", [
     z.object({ kind: z.literal("selected"), ids: z.array(z.string()).min(1).max(1000) }),
     z.object({ kind: z.literal("all"), count: z.number().int().positive(), confirmation: z.literal("DELETE ALL") }),

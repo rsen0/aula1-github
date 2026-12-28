@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { VisitorTracking } from "@/components/layout/visitor-tracking";
 import type { Metadata, Viewport } from "next";
 import { Geist, IBM_Plex_Mono } from "next/font/google";
 import { OrganizationJsonLd } from "@/components/layout/json-ld";
@@ -66,6 +68,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main id="content" className="relative z-10 flex-1">
           {children}
         </main>
+        <Suspense fallback={null}><VisitorTracking /></Suspense>
         <PublicOnly>
           <SiteFooter />
         </PublicOnly>

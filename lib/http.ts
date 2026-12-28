@@ -9,13 +9,13 @@ export function jsonFail(message: string, status: number, fieldErrors?: Record<s
   return Response.json({ ok: false, message, fieldErrors: fieldErrors ?? {} }, { status });
 }
 
-function clientKey(request: Request) {
+export function clientKey(request: Request) {
   const forwarded = request.headers.get("x-forwarded-for");
   const ip = forwarded?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "local";
   return ip.slice(0, 80);
 }
 
-function sameOrigin(request: Request) {
+export function sameOrigin(request: Request) {
   const origin = request.headers.get("origin");
   const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
   if (!origin || !host) return false;
