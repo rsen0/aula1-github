@@ -152,7 +152,7 @@ async function Dashboard({ searchParams }: Props) {
       {visitId && <a className="text-accent underline" href="/admin?table=visitors">Back to grouped visits</a>}
       {visitors && data?.some(row => !("note" in row)) && <p role="alert">Apply 0011_visitor_notes.sql to enable notes and profile links.</p>}
       {grouped && <p>{groupedReady
-        ? "Visits with the same saved profile link share one row. Unlinked visits appear individually. Use Page views to edit or delete individual records."
+        ? "Visits with the same saved profile link share one row. Unlinked visits appear individually. Expand a group and choose Manage visit to edit or delete a single visit."
         : "Showing individual visits. Apply 0012_grouped_visitors.sql to enable grouping."}</p>}
       {visitors && <>
         {[{ label: "All operating systems", values: systems, active: os, system: true },
@@ -189,8 +189,12 @@ async function Dashboard({ searchParams }: Props) {
       </form>
       {params.save && <p role="status">{params.save === "ok" ? "Review status saved." : "Could not save status. Refresh and try again."}</p>}
       {error ? <p role="alert">Could not load {table.title}. Check the Supabase connection and migrations.</p> :
-        <RecordList key={table.name} table={table.name} title={table.title} total={groupedReady || visitId ? null : totals[tables.indexOf(table)].count}
-          items={groupedReady ? [] : (data ?? []).map(row => ({ id: row.id, label: [row.full_name, row[table.searchField], row[table.category], row.created_at].filter(Boolean).join(" · ") }))}>
+        <RecordList key={table.name} table={table.name} title={table.title} total={visitId ? null : totals[tables.indexOf(table)].count}
+          items={groupedReady ? (data ?? []).map(row => ({
+            id: row.id,
+            label: row.profile_key ? row.profile_key + " (" + row.visit_count + " visits)" : row.time_zone + " ? " + row.page_url + " ? " + row.created_at,
+            group: row.profile_key ? { profile: row.profile_key, count: row.visit_count, os, state, q } : undefined,
+          })) : (data ?? []).map(row => ({ id: row.id, label: [row.full_name, row[table.searchField], row[table.category], row.created_at].filter(Boolean).join(" · ") }))}>
         {!data?.length ? <div className="rounded-xl border border-dashed border-line-strong p-10 text-center">
           <Inbox aria-hidden className="mx-auto mb-3 text-accent" />
           <p className="text-lg text-ink">{q ? "No matching records" : "No records on this page"}</p>

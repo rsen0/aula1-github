@@ -8,6 +8,13 @@ import { adminDatabase } from "./session";
 const request = z.object({
   table: z.enum(["job_applications", "contact_messages", "partnership_inquiries", "newsletter_subscribers", "visitors", "job_descriptions"]),
   scope: z.discriminatedUnion("kind", [
+    z.object({ kind: z.literal("visits"), items: z.array(z.object({
+      id: z.uuid(),
+      group: z.object({
+        profile: z.string().min(1).max(1024), count: z.number().int().positive(),
+        os: z.string().max(64), state: z.enum(["", "New", "Read"]), q: z.string().max(100),
+      }).optional(),
+    })).min(1).max(20) }),
     z.object({ kind: z.literal("selected"), ids: z.array(z.string()).min(1).max(1000) }),
     z.object({ kind: z.literal("all"), count: z.number().int().positive(), confirmation: z.literal("DELETE ALL") }),
   ]),
@@ -29,7 +36,30 @@ export async function deleteRecords(input: z.infer<typeof request>) {
     if (scope.ids.some(id => !valid.safeParse(id).success)) return "Invalid selection.";
   }
   // Snapshot keys before deleting so new arrivals are never swept into later batches.
-  const expected = scope.kind === "all" ? scope.count : scope.ids.length;
+  if (scope.kind === "visits") {
+    if (table !== "visitors") return "Invalid table.";
+    for (const { id, group } of scope.items) {
+      if (!group) {
+        rows.push({ id });
+        continue;
+      }
+      let loaded = 0;
+      while (loaded < group.count) {
+        const query = db.from("visitors").select("id", { count: "exact" })
+          .eq("profile_key", group.profile).order("created_at", { ascending: false }).order("id")
+          .range(loaded, loaded + 499);
+        if (group.os) query.eq("operating_system", group.os);
+        if (group.state) query.eq("is_read", group.state === "Read");
+        if (group.q) query.ilike("page_url", "%" + group.q.replace(/[\\%_]/g, match => "\\" + match) + "%");
+        const { data, count, error } = await query;
+        if (error || count !== group.count || !data?.length || (!loaded && data[0].id !== id))
+          return "Visits changed. Refresh and confirm your selection again.";
+        rows.push(...data);
+        loaded += data.length;
+      }
+    }
+  }
+  const expected = scope.kind === "visits" ? rows.length : scope.kind === "all" ? scope.count : scope.ids.length;
   while (rows.length < expected) {
     const query = db.from(table).select(fields, { count: "exact" }).order(key)
       .range(rows.length, rows.length + 499);
