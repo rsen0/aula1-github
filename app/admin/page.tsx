@@ -95,8 +95,12 @@ async function Dashboard({ searchParams }: Props) {
   const q = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const visitors = table.name === "visitors";
   const profiles = visitors && params.view === "profiles";
+  const individual = visitors && params.view === "visits";
+  const visitId = individual && typeof params.visit === "string" && /^[a-f0-9-]{36}$/i.test(params.visit) ? params.visit : "";
+  const grouped = visitors && !profiles && !individual;
   const visitorTabs = visitors && <nav aria-label="Visitor views" className="flex gap-5">
-    <a className="aria-current:text-accent aria-current:underline" aria-current={!profiles ? "page" : undefined} href="/admin?table=visitors">Page views</a>
+    <a className="aria-current:text-accent aria-current:underline" aria-current={grouped ? "page" : undefined} href="/admin?table=visitors">Grouped visits</a>
+    <a className="aria-current:text-accent aria-current:underline" aria-current={individual ? "page" : undefined} href="/admin?table=visitors&view=visits">Page views</a>
     <a className="aria-current:text-accent aria-current:underline" aria-current={profiles ? "page" : undefined} href="/admin?table=visitors&view=profiles">Profiles</a>
   </nav>;
   if (profiles) {
@@ -130,14 +134,26 @@ async function Dashboard({ searchParams }: Props) {
   if (status) query.eq("review_status", status);
   if (os) query.eq("operating_system", os);
   if (state) query.eq("is_read", state === "Read");
-  const { data, count, error } = await query;
-  const href = (n: number, filter = status, search = q, system = os, review: string = state) => "/admin?" + new URLSearchParams({ table: table.name, q: search, status: filter, os: system, state: review, page: String(n) });
+  if (visitId) query.eq("id", visitId);
+  const groups = grouped ? await db.rpc("grouped_visitors", {
+    search_text: q, os_filter: os, read_filter: state ? state === "Read" : null,
+  }, { count: "exact" }).order("last_visit", { ascending: false }).order("latest_id").range(offset, offset + size - 1) : null;
+  const groupedReady = !!groups && !groups.error;
+  const { data, count, error } = groupedReady ? {
+    data: (groups.data as {latest: Record<string, string>; visit_count: number; new_count: number}[])
+      .map(group => ({ ...group.latest, visit_count: group.visit_count, new_count: group.new_count })),
+    count: groups.count, error: null,
+  } : await query;
+  const href = (n: number, filter = status, search = q, system = os, review: string = state) => "/admin?" + new URLSearchParams({ table: table.name, view: individual ? "visits" : "", q: search, status: filter, os: system, state: review, page: String(n) });
   return (
     <div className="grid min-w-0 gap-6">
       {navigation}
       {visitorTabs}
+      {visitId && <a className="text-accent underline" href="/admin?table=visitors">Back to grouped visits</a>}
       {visitors && data?.some(row => !("note" in row)) && <p role="alert">Apply 0011_visitor_notes.sql to enable notes and profile links.</p>}
-      {visitors && <p>Each record represents one public page view. Returning visitors can appear more than once.</p>}
+      {grouped && <p>{groupedReady
+        ? "Visits with the same saved profile link share one row. Unlinked visits appear individually. Use Page views to edit or delete individual records."
+        : "Showing individual visits. Apply 0012_grouped_visitors.sql to enable grouping."}</p>}
       {visitors && <>
         {[{ label: "All operating systems", values: systems, active: os, system: true },
           { label: "All visits", values: ["New", "Read"], active: state, system: false }].map(group => (
@@ -163,6 +179,7 @@ async function Dashboard({ searchParams }: Props) {
       </nav>}
       <form action="/admin" className="flex flex-wrap items-center gap-2">
         <input type="hidden" name="table" value={table.name} />
+        {individual && <input type="hidden" name="view" value="visits" />}
         <input type="hidden" name="os" value={os} />
         <input type="hidden" name="state" value={state} />
         <input type="hidden" name="status" value={status} />
@@ -172,14 +189,18 @@ async function Dashboard({ searchParams }: Props) {
       </form>
       {params.save && <p role="status">{params.save === "ok" ? "Review status saved." : "Could not save status. Refresh and try again."}</p>}
       {error ? <p role="alert">Could not load {table.title}. Check the Supabase connection and migrations.</p> :
-        <RecordList key={table.name} table={table.name} title={table.title} total={totals[tables.indexOf(table)].count}
-          items={(data ?? []).map(row => ({ id: row.id, label: [row.full_name, row[table.searchField], row[table.category], row.created_at].filter(Boolean).join(" · ") }))}>
+        <RecordList key={table.name} table={table.name} title={table.title} total={groupedReady || visitId ? null : totals[tables.indexOf(table)].count}
+          items={groupedReady ? [] : (data ?? []).map(row => ({ id: row.id, label: [row.full_name, row[table.searchField], row[table.category], row.created_at].filter(Boolean).join(" · ") }))}>
         {!data?.length ? <div className="rounded-xl border border-dashed border-line-strong p-10 text-center">
           <Inbox aria-hidden className="mx-auto mb-3 text-accent" />
           <p className="text-lg text-ink">{q ? "No matching records" : "No records on this page"}</p>
           <p className="mt-2">{q ? "Try a shorter search or clear the search." : "New records appear here, newest first."}</p>
         </div> :
-          data.map(row => (
+          data.map(row => groupedReady && row.profile_key ? (
+            <ProfileGroup key={row.profile_key} profile={row.profile_key} count={row.visit_count}
+              latest={row.created_at} zone={row.time_zone} unread={row.new_count}
+              filters={{ os, state, q }} />
+          ) : (
             <RecordDetails key={row.id}
               visit={visitors && typeof row.is_read === "boolean" ? { id: row.id, read: row.is_read, note: row.note, link: row.profile_url ?? "" } : undefined}
               summary={<>
@@ -200,7 +221,7 @@ async function Dashboard({ searchParams }: Props) {
               </>}>
               <div className="border-t border-line bg-navy/50 p-5">
                 <dl className="grid gap-4 sm:grid-cols-2">
-                  {Object.entries(row).filter(([key,value]) => value != null && !["cv_storage_path","id","created_at","review_status","is_read","note","profile_url","profile_key"].includes(key)).map(([key,value]) =>
+                  {Object.entries(row).filter(([key,value]) => value != null && !["cv_storage_path","id","created_at","review_status","is_read","note","profile_url","profile_key","visit_count","new_count"].includes(key)).map(([key,value]) =>
                     <div className={String(value).length > 80 ? "sm:col-span-2" : ""} key={key}>
                       <dt className="mb-1 text-xs text-muted capitalize">{key.replaceAll("_"," ")}</dt>
                       <dd className="whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">{String(value)}</dd>

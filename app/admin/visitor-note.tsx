@@ -5,18 +5,20 @@ import { profileLink } from "@/lib/profile-link";
 import { profileVisits, savedProfiles, saveVisitorNote } from "./visitor-actions";
 import { button, input } from "./styles";
 
-function Matches({ profile, exclude = null }: { profile: string; exclude?: string | null }) {
+type Filters = { os: string; state: string; q: string };
+
+function Matches({ profile, exclude = null, filters }: { filters?: Filters; profile: string; exclude?: string | null }) {
   const [page, setPage] = useState(0);
   const [result, setResult] = useState<Awaited<ReturnType<typeof profileVisits>>>();
   useEffect(() => {
     let active = true;
     const timer = setTimeout(() => {
-      profileVisits(profile, exclude, page).then(data => {
+      profileVisits(profile, exclude, page, filters).then(data => {
         if (active) setResult(data);
       }).catch(() => { if (active) setResult(null); });
     }, 350);
     return () => { active = false; clearTimeout(timer); };
-  }, [profile, exclude, page]);
+  }, [profile, exclude, page, filters]);
 
   function go(next: number) {
     setResult(undefined);
@@ -33,6 +35,7 @@ function Matches({ profile, exclude = null }: { profile: string; exclude?: strin
           <strong className="text-ink">{row.time_zone}</strong>
           <span>{row.operating_system}</span>
           <time>{new Date(row.created_at).toISOString().slice(0,16).replace("T"," ")} UTC</time>
+          {!exclude && <a className="text-accent underline" href={"/admin?table=visitors&view=visits&visit=" + row.id}>Manage visit</a>}
         </div>
         <a className="text-accent hover:underline" target="_blank" rel="noopener noreferrer" href={row.page_url}>{row.page_url}</a>
         {row.note && <p className="whitespace-pre-wrap">{row.note}</p>}
@@ -45,15 +48,17 @@ function Matches({ profile, exclude = null }: { profile: string; exclude?: strin
   </div>;
 }
 
-export function ProfileGroup({ profile, count, latest }: { profile: string; count: number; latest: string }) {
+export function ProfileGroup({ profile, count, latest, zone, unread, filters }: { zone?: string; unread?: number; filters?: Filters; profile: string; count: number; latest: string }) {
   const [open, setOpen] = useState(false);
   return <details onToggle={event => setOpen(event.currentTarget.open)} className="rounded-lg border border-line bg-paper p-4">
     <summary className="cursor-pointer text-ink [overflow-wrap:anywhere]">
+      {zone && <strong className="mr-3">{zone}</strong>}
       <a href={profile} target="_blank" rel="noopener noreferrer" className="text-accent underline">{profile}</a>
       <span className="ml-2 text-accent">{count} {count === 1 ? "visit" : "visits"}</span>
+      {!!unread && <span className="ml-2 rounded-full bg-accent px-2 py-1 text-xs text-navy">{unread} new</span>}
       <span className="ml-2 text-xs text-muted">Latest {latest.slice(0,10)}</span>
     </summary>
-    {open && <Matches profile={profile} />}
+    {open && <Matches profile={profile} filters={filters} />}
   </details>;
 }
 
