@@ -2,10 +2,17 @@ import Link from "next/link";
 import { ArchitectureExplorer } from "@/components/home/architecture-explorer";
 import { ConsoleStudy } from "@/components/home/console-study";
 import { BrandFilm } from "@/components/home/brand-film";
+import Script from "next/script";
+import { DetectedOs } from "@/components/home/detected-os";
 import { ProtocolGraph } from "@/components/home/protocol-graph";
 import { ContentSlider } from "@/components/ui/content-slider";
-import { ClosingBand, Container, TextLink } from "@/components/ui/primitives";
+import { ClosingBand, Container } from "@/components/ui/primitives";
 import { solutions } from "@/lib/navigation";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { ArrowRight, Download, Mail } from "lucide-react";
+import { getServiceClient } from "@/lib/supabase/admin";
+import { buttonVisibility, listDocuments } from "@/lib/documents";
 
 const outcomes = [
   ["See the change", "Logs, state, and calls, kept in order so a new event is distinct from a replay."],
@@ -31,11 +38,36 @@ const principles = [
   ["Worked on together", "Useful monitoring is revised with the teams who know the contracts."],
 ] as const;
 
+const heroButton = "inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-lg border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent";
+const secondaryButton = heroButton + " border-line-strong bg-paper/70 text-ink hover:border-accent hover:bg-sand-2";
+
+async function DocumentationButton() {
+  await connection();
+  const db = getServiceClient();
+  if (!db) return null;
+  const [visible, files] = await Promise.all([
+    buttonVisibility(db).catch(() => false),
+    listDocuments(db, "published").catch(() => null),
+  ]);
+  if (visible === false || !files?.length) return null;
+  return (
+    <a href="/download" download className={secondaryButton}>
+      <Download size={16} aria-hidden />
+      <span className="flex flex-col items-start leading-tight">
+        Documentation ({files[0].name.slice(-3).toUpperCase()})
+      </span>
+    </a>
+  );
+}
+
 export function HomePage() {
   const audiences = solutions.filter((item) => item.href !== "/solutions");
 
   return (
     <>
+      <Script id="home-os-log">
+        {`console.log("[Home] OS:", window.osCheck?.os ?? "Unknown");`}
+      </Script>
       <section className="hero-stage">
         <div className="hero-dots" aria-hidden="true" />
         <div className="hero-wash" aria-hidden="true" />
@@ -49,11 +81,16 @@ export function HomePage() {
               OrionTrustLabs is building infrastructure for continuous on-chain visibility, smart contract monitoring, and
               protocol-level security intelligence — designed for organizations operating in complex blockchain environments.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <TextLink href="/platform">Explore Our Platform</TextLink>
-              <TextLink href="/contact" variant="secondary">
-                Get in Touch
-              </TextLink>
+            <div className="@container mt-8">
+              <div className="flex flex-col gap-3 @min-[34rem]:flex-row">
+                <Link href="/platform" className={heroButton + " border-transparent bg-ink text-navy hover:bg-accent-deep"}>
+                  Explore platform <ArrowRight size={16} aria-hidden />
+                </Link>
+                <Link href="/contact" className={secondaryButton}>
+                  <Mail size={16} aria-hidden /> Get in touch
+                </Link>
+                <Suspense fallback={null}><DocumentationButton /></Suspense>
+              </div>
             </div>
           </div>
           <div className="rise lg:col-span-6" style={{ animationDelay: "0.12s" }}>

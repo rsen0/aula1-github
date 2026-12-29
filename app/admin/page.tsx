@@ -1,6 +1,9 @@
+import { DocumentLink } from "@/components/ui/document-link";
+import { buttonVisibility, listDocuments } from "@/lib/documents";
+import { DocumentForm } from "./document-form";
 ﻿import { JobEditor } from "./job-editor";
 import { input, button } from "./styles";
-import { BriefcaseBusiness, Mail, Handshake, Users, FileText, Globe, ChevronDown, Inbox } from "lucide-react";
+import { BriefcaseBusiness, Mail, Handshake, Users, FileText, Globe, FolderOpen, ChevronDown, Inbox } from "lucide-react";
 import { Suspense } from "react";
 import { adminDatabase, adminIds } from "./session";
 import { login, logout, updateStatus } from "./actions";
@@ -46,21 +49,22 @@ async function Dashboard({ searchParams }: Props) {
 
   const table = tables.find(t => t.name === params.table) ?? tables[0];
   const jobs = params.table === "jobs";
-  const icons = [BriefcaseBusiness, Mail, Handshake, Users, Globe, FileText];
+  const documents = params.table === "documents";
+  const icons = [BriefcaseBusiness, Mail, Handshake, Users, Globe, FileText, FolderOpen];
   const totals = await Promise.all(tables.map(t => db.from(t.name).select("id", { count: "exact", head: true })));
   const navigation = <>
     <div className="flex items-center justify-between gap-3">
       <div>
         <p className="text-xs font-medium tracking-widest text-accent uppercase">OrionTrustLabs · Admin</p>
-        <h1 className="mt-2 text-3xl font-medium text-ink">{jobs ? "Job descriptions" : table.title}</h1>
+        <h1 className="mt-2 text-3xl font-medium text-ink">{documents ? "Documents" : jobs ? "Job descriptions" : table.title}</h1>
       </div>
       <form action={logout}><button className="min-h-11 cursor-pointer rounded-lg border border-line-strong px-4 whitespace-nowrap hover:bg-sand">Sign out</button></form>
     </div>
-    <nav aria-label="Admin sections" className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-      {[...tables, {title:"Job descriptions", name:"jobs"}].map((item, index) => {
+    <nav aria-label="Admin sections" className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {[...tables, {title:"Job descriptions", name:"jobs"}, {title:"Documents", name:"documents"}].map((item, index) => {
         const Icon = icons[index];
         return <a key={item.name} href={"/admin?table=" + item.name}
-          aria-current={item.name === (jobs ? "jobs" : table.name) ? "page" : undefined}
+          aria-current={item.name === (documents ? "documents" : jobs ? "jobs" : table.name) ? "page" : undefined}
           className="flex items-center gap-2 rounded-xl border border-line bg-paper p-3 hover:border-accent aria-current:border-accent aria-current:bg-sand-2 aria-current:text-ink lg:last:col-span-1">
           <Icon aria-hidden size={17} className="shrink-0 text-accent" />
           {item.title}
@@ -69,6 +73,38 @@ async function Dashboard({ searchParams }: Props) {
       })}
     </nav>
   </>;
+
+  if (documents) {
+    const [drafts, published, visible] = await Promise.all([
+      listDocuments(db, "drafts"), listDocuments(db, "published"), buttonVisibility(db).catch(() => null),
+    ]);
+    return <div className="grid min-w-0 gap-6">
+      {navigation}
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-paper p-5">
+        <div className="grid gap-2">
+          <h2 className="text-lg text-ink">Homepage Documentation button</h2>
+          {visible === null ? <p role="alert">Check Supabase and apply 0013_document_settings.sql to enable this control.</p> :
+            <p className="text-accent">{!visible ? "Hidden" : published?.length ? "Visible" : "Enabled when a document is published"}</p>}
+          <p>Hiding the button keeps direct downloads available. Unpublish a file to disable its public link.</p>
+        </div>
+        {visible !== null && <DocumentForm visible={visible} />}
+      </section>
+      <DocumentForm />
+      <a className="text-accent underline" href="/" target="_blank" rel="noopener">View homepage</a>
+      {[drafts, published].map((files, index) => (
+        <section key={index} className="grid min-w-0 gap-3">
+          <h2 className="text-xl text-ink">{index ? "Published" : "Private drafts"}</h2>
+          {!files ? <p role="alert">Could not load the company-documents bucket.</p> :
+            !files.length ? <p>No documents here yet.</p> : files.map(file => (
+              <div key={file.name} className="flex min-w-0 flex-col gap-4 rounded-xl border border-line p-4 md:flex-row md:items-center">
+                <DocumentLink {...file} />
+                <DocumentForm name={file.name} published={file.published} />
+              </div>
+            ))}
+        </section>
+      ))}
+    </div>;
+  }
 
   if (jobs) {
     const { roles, available } = await loadDescriptions(db, true);
