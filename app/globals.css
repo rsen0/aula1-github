@@ -87,6 +87,12 @@ nav {
   user-select: none;
 }
 
+.admin-dashboard,
+.admin-dashboard * {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 .prose-article,
 .prose-article * {
   user-select: text;

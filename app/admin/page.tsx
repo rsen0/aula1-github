@@ -26,7 +26,7 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 export default function Page(props: Props) {
   return (
-    <section className="mx-auto max-w-6xl px-5 py-8 text-sm text-body">
+    <section className="admin-dashboard mx-auto max-w-6xl px-5 py-8 text-sm text-body">
       <Suspense fallback={<p>Checking access…</p>}><Dashboard {...props} /></Suspense>
     </section>
   );
