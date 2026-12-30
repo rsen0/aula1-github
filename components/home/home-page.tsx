@@ -65,9 +65,6 @@ export function HomePage() {
 
   return (
     <>
-      <Script id="home-os-log">
-        {`console.log("[Home] OS:", window.osCheck?.os ?? "Unknown");`}
-      </Script>
       <section className="hero-stage">
         <div className="hero-dots" aria-hidden="true" />
         <div className="hero-wash" aria-hidden="true" />
